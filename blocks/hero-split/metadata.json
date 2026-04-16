@@ -1,0 +1,38 @@
+{
+  "variantName": "hero-split",
+  "baseBlock": "hero",
+  "version": "1.0.0",
+  "created": "2026-04-16T16:02:00.000Z",
+  "sourceContext": {
+    "originUrl": "https://www.cat.com/en_US.html",
+    "originPage": "Caterpillar homepage",
+    "blockPosition": "middle"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "feature",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "heading + paragraph + CTA + image",
+    "buttonCount": 1,
+    "imageCount": 1
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "checkerboard/split content sections",
+      "feature highlight with text and image side by side",
+      "promotional sections with CTA"
+    ],
+    "notSuitableFor": [
+      "full-width hero banners",
+      "text-only sections"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["content/en-us"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-16T16:02:00.000Z"
+  }
+}

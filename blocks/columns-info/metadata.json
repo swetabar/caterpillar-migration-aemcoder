@@ -1,0 +1,38 @@
+{
+  "variantName": "columns-info",
+  "baseBlock": "columns",
+  "version": "1.0.0",
+  "created": "2026-04-16T16:02:00.000Z",
+  "sourceContext": {
+    "originUrl": "https://www.cat.com/en_US.html",
+    "originPage": "Caterpillar homepage",
+    "blockPosition": "bottom"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "informational",
+    "imagePattern": "noimg"
+  },
+  "contentPattern": {
+    "structure": "heading + paragraph + CTA",
+    "buttonCount": 1,
+    "imageCount": 0
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "informational teasers with CTAs",
+      "about/resources sections",
+      "multi-column content with descriptions"
+    ],
+    "notSuitableFor": [
+      "image-heavy content sections",
+      "navigation link lists"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["content/en-us"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-16T16:02:00.000Z"
+  }
+}

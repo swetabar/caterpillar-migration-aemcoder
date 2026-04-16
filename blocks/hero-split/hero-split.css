@@ -1,0 +1,70 @@
+.hero-split-container .hero-split-wrapper {
+  max-width: unset;
+  padding: 0;
+}
+
+.hero-split {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hero-split > div:first-child {
+  order: 0;
+}
+
+.hero-split > div:last-child {
+  order: 1;
+  padding: 32px 24px;
+}
+
+.hero-split h2 {
+  font-size: var(--heading-font-size-l);
+  margin-top: 0;
+}
+
+.hero-split p {
+  font-size: var(--body-font-size-m);
+  line-height: 1.4;
+}
+
+.hero-split a.button:any-link {
+  background-color: var(--cat-yellow);
+  border-color: var(--cat-yellow-dark);
+  color: var(--cat-black);
+}
+
+.hero-split a.button:hover {
+  background-color: var(--cat-yellow-hover);
+}
+
+.hero-split picture {
+  display: block;
+}
+
+.hero-split img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+@media (width >= 900px) {
+  .hero-split {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .hero-split > div:first-child {
+    flex: 0 0 50%;
+  }
+
+  .hero-split > div:last-child {
+    flex: 0 0 50%;
+    padding: 48px 64px;
+  }
+
+  .hero-split h2 {
+    font-size: var(--heading-font-size-xl);
+  }
+}

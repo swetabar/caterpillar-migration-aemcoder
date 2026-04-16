@@ -1,0 +1,70 @@
+.cards-editorial > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.cards-editorial > ul > li {
+  background-color: var(--background-color);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 10%);
+  transition: box-shadow 0.2s ease;
+}
+
+.cards-editorial > ul > li:hover {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.cards-editorial .cards-editorial-card-body {
+  padding: 16px 20px;
+}
+
+.cards-editorial .cards-editorial-card-body h2 {
+  font-size: var(--heading-font-size-s);
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.cards-editorial .cards-editorial-card-body p {
+  font-size: var(--body-font-size-s);
+  color: var(--dark-color);
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+.cards-editorial .cards-editorial-card-body a {
+  color: var(--link-color);
+  font-weight: 600;
+  font-size: var(--body-font-size-s);
+}
+
+.cards-editorial .cards-editorial-card-body a:hover {
+  color: var(--link-hover-color);
+  text-decoration: underline;
+}
+
+.cards-editorial .cards-editorial-card-image {
+  line-height: 0;
+}
+
+.cards-editorial > ul > li img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (width >= 600px) {
+  .cards-editorial > ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 900px) {
+  .cards-editorial > ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

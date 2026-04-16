@@ -1,0 +1,38 @@
+{
+  "variantName": "hero-banner",
+  "baseBlock": "hero",
+  "version": "1.0.0",
+  "created": "2026-04-16T16:02:00.000Z",
+  "sourceContext": {
+    "originUrl": "https://www.cat.com/en_US.html",
+    "originPage": "Caterpillar homepage",
+    "blockPosition": "top"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "accent",
+    "density": "spacious",
+    "purpose": "hero",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "heading + paragraph + CTA + image",
+    "buttonCount": 1,
+    "imageCount": 1
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "homepage hero sections",
+      "landing pages with prominent imagery",
+      "campaign pages with strong CTAs"
+    ],
+    "notSuitableFor": [
+      "text-only hero sections",
+      "minimal blog post headers"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["content/en-us"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-16T16:02:00.000Z"
+  }
+}

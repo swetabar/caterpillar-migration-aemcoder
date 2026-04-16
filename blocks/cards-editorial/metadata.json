@@ -1,0 +1,38 @@
+{
+  "variantName": "cards-editorial",
+  "baseBlock": "cards",
+  "version": "1.0.0",
+  "created": "2026-04-16T16:02:00.000Z",
+  "sourceContext": {
+    "originUrl": "https://www.cat.com/en_US.html",
+    "originPage": "Caterpillar homepage",
+    "blockPosition": "middle"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "editorial",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "image + heading + description + link",
+    "buttonCount": 0,
+    "imageCount": 3
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "blog article teasers",
+      "editorial content cards with images",
+      "news and press release cards"
+    ],
+    "notSuitableFor": [
+      "product category listings",
+      "icon-based feature cards"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["content/en-us"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-16T16:02:00.000Z"
+  }
+}

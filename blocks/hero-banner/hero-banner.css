@@ -1,0 +1,89 @@
+.hero-banner-container .hero-banner-wrapper {
+  max-width: unset;
+  padding: 0;
+}
+
+.hero-banner-container {
+  background-color: var(--cat-black);
+}
+
+.hero-banner {
+  position: relative;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hero-banner > div:first-child {
+  order: 0;
+}
+
+.hero-banner > div:last-child {
+  order: 1;
+}
+
+.hero-banner h2 {
+  color: var(--cat-white);
+  font-size: var(--heading-font-size-xl);
+  margin-top: 0;
+}
+
+.hero-banner p {
+  color: var(--cat-white);
+  font-size: var(--body-font-size-m);
+  line-height: 1.4;
+}
+
+.hero-banner a.button:any-link {
+  background-color: var(--cat-yellow);
+  border-color: var(--cat-yellow-dark);
+  color: var(--cat-black);
+}
+
+.hero-banner a.button:hover {
+  background-color: var(--cat-yellow-hover);
+}
+
+.hero-banner picture {
+  display: block;
+}
+
+.hero-banner img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+@media (width >= 900px) {
+  .hero-banner {
+    flex-direction: row;
+    align-items: center;
+    min-height: 500px;
+  }
+
+  .hero-banner > div:first-child {
+    flex: 0 0 50%;
+    order: 1;
+  }
+
+  .hero-banner > div:last-child {
+    flex: 0 0 50%;
+    order: 0;
+    padding: 48px;
+  }
+
+  .hero-banner h2 {
+    font-size: var(--heading-font-size-xxl);
+  }
+
+  .hero-banner img {
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 50%;
+    object-fit: cover;
+  }
+}

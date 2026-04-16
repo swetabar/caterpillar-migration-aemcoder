@@ -1,0 +1,43 @@
+.columns-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.columns-info > div > div {
+  flex: 1;
+  padding: 24px;
+  border: 1px solid var(--cat-grey-medium);
+  border-radius: 4px;
+}
+
+.columns-info h2 {
+  font-size: var(--heading-font-size-m);
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.columns-info p {
+  font-size: var(--body-font-size-m);
+  line-height: 1.5;
+  color: var(--dark-color);
+  margin-bottom: 16px;
+}
+
+.columns-info a:any-link {
+  color: var(--link-color);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.columns-info a:hover {
+  color: var(--link-hover-color);
+  text-decoration: underline;
+}
+
+@media (width >= 900px) {
+  .columns-info > div {
+    flex-direction: row;
+    gap: 24px;
+  }
+}
