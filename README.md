@@ -3,7 +3,7 @@ Your project's description...
 
 ## Environments
 - Preview: https://main--caterpillar-migration-aemcoder--swetabar.aem.page/
-- Live: https:///main--caterpillar-migration-aemcoder--swetabar.aem.live/
+- Live: https://main--caterpillar-migration-aemcoder--swetabar.aem.live/
 
 ## Documentation
 
