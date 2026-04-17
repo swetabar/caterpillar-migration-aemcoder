@@ -44,6 +44,36 @@ async function loadFonts() {
 }
 
 /**
+ * Converts links pointing to Scene7 / Dynamic Media URLs into picture elements.
+ * Authors create these as: <a href="https://scene7.com/is/image/...">alt text</a>
+ * This converts them to: <picture><img src="..." alt="..."></picture>
+ * @param {Element} main The container element
+ */
+function buildDynamicMediaImages(main) {
+  const dmPatterns = [
+    /scene7\.com\/is\/image\//,
+    /scene7\.com\/is\/content\//,
+  ];
+  main.querySelectorAll('a[href]').forEach((a) => {
+    const { href } = a;
+    if (!dmPatterns.some((pattern) => pattern.test(href))) return;
+    const alt = a.textContent.trim();
+    const picture = document.createElement('picture');
+    const img = document.createElement('img');
+    img.src = href;
+    img.alt = alt;
+    img.loading = 'lazy';
+    picture.append(img);
+    const p = a.closest('p');
+    if (p) {
+      p.replaceWith(picture);
+    } else {
+      a.replaceWith(picture);
+    }
+  });
+}
+
+/**
  * Builds all synthetic blocks in a container element.
  * @param {Element} main The container element
  */
@@ -67,6 +97,7 @@ function buildAutoBlocks(main) {
       });
     }
 
+    buildDynamicMediaImages(main);
     buildHeroBlock(main);
   } catch (error) {
     // eslint-disable-next-line no-console
