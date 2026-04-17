@@ -131,14 +131,35 @@ export default async function decorate(block) {
   });
 
   const navBrand = nav.querySelector('.nav-brand');
-  const brandLink = navBrand.querySelector('.button');
-  if (brandLink) {
-    brandLink.className = '';
-    brandLink.closest('.button-container').className = '';
+  if (navBrand) {
+    // Strip button classes from brand link
+    const brandLink = navBrand.querySelector('.button');
+    if (brandLink) {
+      brandLink.className = '';
+      brandLink.closest('.button-container').className = '';
+    }
+    // Convert Scene7/Dynamic Media brand link to logo image
+    const brandAnchor = navBrand.querySelector('a[href*="scene7.com/is/image/"]');
+    if (brandAnchor) {
+      const logoUrl = brandAnchor.href;
+      const logoAlt = brandAnchor.textContent.trim() || 'Logo';
+      const logoImg = document.createElement('img');
+      logoImg.src = logoUrl;
+      logoImg.alt = logoAlt;
+      brandAnchor.textContent = '';
+      brandAnchor.append(logoImg);
+      brandAnchor.href = '/';
+    }
   }
 
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
+    // Remove button classes from nav links (DA wraps links in <p> tags)
+    navSections.querySelectorAll('.button').forEach((button) => {
+      button.className = '';
+      const buttonContainer = button.closest('.button-container');
+      if (buttonContainer) buttonContainer.className = '';
+    });
     navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
       if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
       navSection.addEventListener('click', () => {

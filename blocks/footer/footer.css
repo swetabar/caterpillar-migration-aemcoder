@@ -1,5 +1,6 @@
 footer {
-  background-color: var(--light-color);
+  background-color: var(--cat-black);
+  color: var(--cat-white);
   font-size: var(--body-font-size-xs);
 }
 
@@ -13,8 +14,73 @@ footer .footer p {
   margin: 0;
 }
 
+footer .footer a:any-link {
+  color: var(--cat-white);
+  text-decoration: none;
+}
+
+footer .footer a:hover {
+  color: var(--cat-yellow);
+}
+
+footer .footer h2 {
+  color: var(--cat-white);
+  font-size: var(--body-font-size-m);
+  font-family: var(--heading-font-family);
+  text-transform: uppercase;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+footer .footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+footer .footer li {
+  margin-bottom: 6px;
+}
+
+/* Multi-column layout for main footer links */
+footer .footer > div:first-child {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 32px;
+}
+
+@media (width >= 600px) {
+  footer .footer > div:first-child {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (width >= 900px) {
   footer .footer > div {
     padding: 40px 32px 24px;
   }
+
+  footer .footer > div:first-child {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Legal links section */
+footer .footer > div:nth-child(2) ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+}
+
+footer .footer > div:nth-child(2) {
+  border-top: 1px solid var(--cat-grey-dark);
+  padding-top: 24px;
+}
+
+/* Copyright */
+footer .footer > div:last-child {
+  border-top: 1px solid var(--cat-grey-dark);
+  padding-top: 16px;
+  color: var(--cat-grey-dark);
 }
