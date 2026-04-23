@@ -1,25 +1,9 @@
+/* eslint-disable */
 var CustomImportScript = (() => {
   var __defProp = Object.defineProperty;
-  var __defProps = Object.defineProperties;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
   var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __propIsEnum = Object.prototype.propertyIsEnumerable;
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
-  var __spreadValues = (a, b) => {
-    for (var prop in b || (b = {}))
-      if (__hasOwnProp.call(b, prop))
-        __defNormalProp(a, prop, b[prop]);
-    if (__getOwnPropSymbols)
-      for (var prop of __getOwnPropSymbols(b)) {
-        if (__propIsEnum.call(b, prop))
-          __defNormalProp(a, prop, b[prop]);
-      }
-    return a;
-  };
-  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
@@ -40,326 +24,235 @@ var CustomImportScript = (() => {
     default: () => import_homepage_default
   });
 
-  // tools/importer/parsers/hero-banner.js
+  // tools/importer/parsers/carousel-hero.js
   function parse(element, { document }) {
-    const heading = element.querySelector("h2.teaserHeading, h2, h1");
-    const description = element.querySelector("p.teaser-blog-content, p:not(.teaser-date)");
-    const ctaLink = element.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-    const bgImage = element.querySelector(".teaser__img-wrap img, figure img, picture img");
+    const slides = element.querySelectorAll(".cmp-carousel__item");
     const cells = [];
-    if (bgImage) {
-      cells.push([bgImage]);
-    }
-    const contentCell = [];
-    if (heading) contentCell.push(heading);
-    if (description) contentCell.push(description);
-    if (ctaLink) contentCell.push(ctaLink);
-    if (contentCell.length > 0) {
-      cells.push(contentCell);
-    }
-    const block = WebImporter.Blocks.createBlock(document, { name: "hero-banner", cells });
+    slides.forEach((slide) => {
+      const teaser = slide.querySelector(".cmp-teaser");
+      if (!teaser) return;
+      const img = teaser.querySelector(".cmp-teaser__image img");
+      const heading = teaser.querySelector(".cmp-teaser__title");
+      const description = teaser.querySelector(".cmp-teaser__description");
+      const cta = teaser.querySelector(".cmp-teaser__action-link");
+      const contentCell = [];
+      if (heading) contentCell.push(heading);
+      if (description) contentCell.push(description);
+      if (cta) contentCell.push(cta);
+      cells.push([img || "", contentCell]);
+    });
+    const block = WebImporter.Blocks.createBlock(document, { name: "carousel-hero", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/cards-product.js
+  // tools/importer/parsers/hero-featured.js
   function parse2(element, { document }) {
-    const items = element.querySelectorAll(".list__item, li");
+    const teaser = element.querySelector(".cmp-teaser") || element;
+    const img = teaser.querySelector(".cmp-teaser__image img");
+    const pretitle = teaser.querySelector(".cmp-teaser__pretitle");
+    const heading = teaser.querySelector(".cmp-teaser__title");
+    const description = teaser.querySelector(".cmp-teaser__description");
+    const cta = teaser.querySelector(".cmp-teaser__action-link");
     const cells = [];
-    items.forEach((item) => {
-      const img = item.querySelector("img.list__item-image, img");
-      const name = item.querySelector(".list__name, .accessible-name, p");
-      const link = item.querySelector("a.list__item-content, a");
-      const imageCell = [];
-      if (img) imageCell.push(img);
-      const textCell = [];
-      if (name && link) {
-        const a = document.createElement("a");
-        a.href = link.href;
-        a.textContent = name.textContent.trim();
-        textCell.push(a);
-      } else if (name) {
-        textCell.push(name);
-      }
-      if (imageCell.length > 0 || textCell.length > 0) {
-        cells.push([imageCell.length > 0 ? imageCell : "", textCell.length > 0 ? textCell : ""]);
-      }
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "cards-product", cells });
+    if (img) cells.push([img]);
+    const contentItems = [];
+    if (pretitle) contentItems.push(pretitle);
+    if (heading) contentItems.push(heading);
+    if (description) contentItems.push(description);
+    if (cta) contentItems.push(cta);
+    cells.push([contentItems]);
+    const block = WebImporter.Blocks.createBlock(document, { name: "hero-featured", cells });
     element.replaceWith(block);
   }
 
   // tools/importer/parsers/cards-editorial.js
   function parse3(element, { document }) {
-    const items = element.querySelectorAll(".editorial-card__item");
+    const items = element.querySelectorAll(".cmp-image-list__item");
     const cells = [];
     items.forEach((item) => {
-      const img = item.querySelector(".editorial-card__item--img-wrap img, figure img, img");
-      const heading = item.querySelector('h2, h3, [id="defaultHeadlineText"]');
-      const description = item.querySelector(".inner__right p, .editorial-card__item--text-wrap p");
-      const link = item.querySelector("a[href]");
-      const imageCell = [];
-      if (img) imageCell.push(img);
-      const textCell = [];
-      if (heading) textCell.push(heading);
-      if (description) textCell.push(description);
-      if (link) {
-        const a = document.createElement("a");
-        a.href = link.href;
-        a.textContent = heading ? heading.textContent.trim() : "Read More";
-        textCell.push(a);
+      const img = item.querySelector(".cmp-image-list__item-image img");
+      const titleLink = item.querySelector(".cmp-image-list__item-title-link");
+      const title = item.querySelector(".cmp-image-list__item-title");
+      const description = item.querySelector(".cmp-image-list__item-description");
+      const contentCell = [];
+      if (titleLink) {
+        const h3 = document.createElement("h3");
+        const link = document.createElement("a");
+        link.href = titleLink.href;
+        link.textContent = title ? title.textContent : titleLink.textContent;
+        h3.append(link);
+        contentCell.push(h3);
+      } else if (title) {
+        const h3 = document.createElement("h3");
+        h3.textContent = title.textContent;
+        contentCell.push(h3);
       }
-      if (imageCell.length > 0 || textCell.length > 0) {
-        cells.push([imageCell.length > 0 ? imageCell : "", textCell.length > 0 ? textCell : ""]);
+      if (description) {
+        const p = document.createElement("p");
+        p.textContent = description.textContent;
+        contentCell.push(p);
       }
+      cells.push([img || "", contentCell]);
     });
     const block = WebImporter.Blocks.createBlock(document, { name: "cards-editorial", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/hero-split.js
+  // tools/importer/parsers/hero-banner.js
   function parse4(element, { document }) {
-    const heading = element.querySelector("h2.teaserHeading, h2, h1");
-    const description = element.querySelector("p.teaser-blog-content, p:not(.teaser-date)");
-    const ctaLink = element.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-    const bgImage = element.querySelector(".teaser__img-wrap img, figure img, picture img");
+    const teaser = element.querySelector(".cmp-teaser") || element;
+    const heading = teaser.querySelector(".cmp-teaser__title");
+    const description = teaser.querySelector(".cmp-teaser__description");
+    const ctaLink = teaser.querySelector(".cmp-teaser__action-link");
+    const bgImage = teaser.querySelector(".cmp-teaser__image img");
     const cells = [];
     if (bgImage) {
       cells.push([bgImage]);
     }
-    const contentCell = [];
-    if (heading) contentCell.push(heading);
-    if (description) contentCell.push(description);
-    if (ctaLink) contentCell.push(ctaLink);
-    if (contentCell.length > 0) {
-      cells.push(contentCell);
+    const contentItems = [];
+    if (heading) contentItems.push(heading);
+    if (description) contentItems.push(description);
+    if (ctaLink) contentItems.push(ctaLink);
+    if (contentItems.length > 0) {
+      cells.push([contentItems]);
     }
-    const block = WebImporter.Blocks.createBlock(document, { name: "hero-split", cells });
+    const block = WebImporter.Blocks.createBlock(document, { name: "hero-banner", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/columns-links.js
-  function parse5(element, { document }) {
-    const columnGroups = element.querySelectorAll(".responsivegrid.hp-personalization-quick-links > .aem-Grid > .responsivegrid");
-    const cells = [];
-    const row = [];
-    columnGroups.forEach((group) => {
-      const heading = group.querySelector("h2");
-      const links = group.querySelectorAll("a.teaserDefaultButtonText, a.button-primary, a.button");
-      const col = [];
-      if (heading) col.push(heading);
-      if (links.length > 0) {
-        const ul = document.createElement("ul");
-        links.forEach((link) => {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = link.href;
-          a.textContent = link.textContent.trim();
-          li.append(a);
-          ul.append(li);
-        });
-        col.push(ul);
-      }
-      if (col.length > 0) row.push(col);
-    });
-    if (row.length > 0) {
-      cells.push(row);
-    }
-    const block = WebImporter.Blocks.createBlock(document, { name: "columns-links", cells });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/parsers/columns-info.js
-  function parse6(element, { document }) {
-    const columnGroups = element.querySelectorAll(".responsivegrid.hp-personalization-about > .aem-Grid > .responsivegrid");
-    const cells = [];
-    const row = [];
-    columnGroups.forEach((group) => {
-      const heading = group.querySelector("h2.teaserHeading, h2");
-      const description = group.querySelector("p.teaser-blog-content, .inner p:not(.teaser-date)");
-      const ctaLink = group.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-      const col = [];
-      if (heading) col.push(heading);
-      if (description) col.push(description);
-      if (ctaLink) {
-        const a = document.createElement("a");
-        a.href = ctaLink.href;
-        a.textContent = ctaLink.textContent.trim();
-        col.push(a);
-      }
-      if (col.length > 0) row.push(col);
-    });
-    if (row.length > 0) {
-      cells.push(row);
-    }
-    const block = WebImporter.Blocks.createBlock(document, { name: "columns-info", cells });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/transformers/cat-cleanup.js
+  // tools/importer/transformers/wknd-cleanup.js
   var H = { before: "beforeTransform", after: "afterTransform" };
   function transform(hookName, element, payload) {
     if (hookName === H.before) {
       WebImporter.DOMUtils.remove(element, [
-        "#onetrust-consent-sdk",
-        ".onetrust-consent-sdk",
-        '[class*="cookie"]',
-        ".modal",
-        ".skip-to-content",
-        ".skip-search-crawl",
-        ".floating-system-notification",
-        "#google-legal--header",
-        "#build-price-modal-productCards",
-        "#dealer-price-info-modal",
-        "#msrp-info-modal",
-        "#msrp-pim-info-modal",
-        '[id*="chatbot"]'
+        'iframe[id^="destination_publishing"]'
       ]);
-      element.querySelectorAll('input[type="hidden"], input:not([type])').forEach((el) => el.remove());
     }
     if (hookName === H.after) {
       WebImporter.DOMUtils.remove(element, [
-        "header",
-        "footer",
-        '[role="banner"]',
-        '[role="contentinfo"]',
-        "nav",
-        ".mega--nav",
-        ".breadcrumb",
-        "iframe",
-        "link",
+        "header.cmp-experiencefragment--header",
+        "footer.cmp-experiencefragment--footer",
+        "#mobileNav",
+        "#toggleNav",
         "noscript",
-        "#noiebannerSection",
-        "#noiebanner",
-        ".xf-content-height"
+        "link"
       ]);
-      element.querySelectorAll("*").forEach((el) => {
-        el.removeAttribute("data-track");
-        el.removeAttribute("data-analytics");
-        el.removeAttribute("onclick");
-      });
     }
   }
 
-  // tools/importer/transformers/cat-sections.js
+  // tools/importer/transformers/wknd-sections.js
   var H2 = { before: "beforeTransform", after: "afterTransform" };
   function transform2(hookName, element, payload) {
     if (hookName === H2.after) {
-      const { template } = payload || {};
-      const sections = template == null ? void 0 : template.sections;
+      const { document } = payload;
+      const sections = payload.template && payload.template.sections;
       if (!sections || sections.length < 2) return;
-      const reversedSections = [...sections].reverse();
-      reversedSections.forEach((section) => {
+      const resolvedSections = [];
+      for (const section of sections) {
         const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
-        let sectionEl = null;
+        let el = null;
         for (const sel of selectors) {
-          sectionEl = element.querySelector(sel);
-          if (sectionEl) break;
+          el = element.querySelector(sel);
+          if (el) break;
         }
-        if (!sectionEl) return;
+        if (el) {
+          resolvedSections.push({ section, el });
+        }
+      }
+      for (let i = resolvedSections.length - 1; i >= 0; i--) {
+        const { section, el } = resolvedSections[i];
         if (section.style) {
-          const sectionMetadata = WebImporter.Blocks.createBlock(element.ownerDocument, {
+          const metaBlock = WebImporter.Blocks.createBlock(document, {
             name: "Section Metadata",
             cells: { style: section.style }
           });
-          sectionEl.after(sectionMetadata);
+          el.after(metaBlock);
         }
-        if (section.id !== sections[0].id) {
-          const hr = element.ownerDocument.createElement("hr");
-          sectionEl.before(hr);
+        if (i > 0) {
+          const hr = document.createElement("hr");
+          el.before(hr);
         }
-      });
+      }
     }
   }
 
   // tools/importer/import-homepage.js
+  if (typeof globalThis.process === "undefined") {
+    globalThis.process = { cwd: () => "/", chdir: () => {
+    }, umask: () => 0 };
+  } else if (typeof globalThis.process.cwd !== "function") {
+    globalThis.process.cwd = () => "/";
+  }
   var parsers = {
-    "hero-banner": parse,
-    "cards-product": parse2,
+    "carousel-hero": parse,
+    "hero-featured": parse2,
     "cards-editorial": parse3,
-    "hero-split": parse4,
-    "columns-links": parse5,
-    "columns-info": parse6
+    "hero-banner": parse4
   };
   var PAGE_TEMPLATE = {
     name: "homepage",
-    description: "Caterpillar main homepage with hero, product categories, and promotional content",
+    description: "WKND site homepage with hero carousel, featured content, article listings, and adventure listings",
     urls: [
-      "https://www.cat.com/en_US.html"
+      "https://wknd.site/"
     ],
     blocks: [
       {
-        name: "hero-banner",
-        instances: [".teaser--hero"]
+        name: "carousel-hero",
+        instances: [".cmp-carousel--hero"]
       },
       {
-        name: "cards-product",
-        instances: [".list--simple-product"]
+        name: "hero-featured",
+        instances: [".cmp-teaser--featured"]
       },
       {
         name: "cards-editorial",
-        instances: [".editorial-card--3-col", ".editorial-card--wrapper"]
+        instances: [".image-list.list"]
       },
       {
-        name: "hero-split",
-        instances: [".teaser--checkerboard"]
-      },
-      {
-        name: "columns-links",
-        instances: [".hp-personalization-quick-links .teaser--tile-text"]
-      },
-      {
-        name: "columns-info",
-        instances: [".hp-personalization-about .teaser--tile-text"]
+        name: "hero-banner",
+        instances: [".cmp-teaser--hero.cmp-teaser--imagebottom"]
       }
     ],
     sections: [
       {
-        id: "section-1-hero",
-        name: "Hero Section",
-        selector: ".hp-personlization-teaser-hero",
+        id: "section-1",
+        name: "Hero Carousel",
+        selector: ".cmp-carousel--hero",
+        style: null,
+        blocks: ["carousel-hero"],
+        defaultContent: []
+      },
+      {
+        id: "section-2",
+        name: "Featured Article and Recent Articles",
+        selector: "main.cmp-layout-container--fixed:first-of-type",
+        style: null,
+        blocks: ["hero-featured", "cards-editorial"],
+        defaultContent: [
+          ".cmp-title--underline .cmp-title__text",
+          ".cmp-button--primary",
+          ".cmp-separator"
+        ]
+      },
+      {
+        id: "section-3",
+        name: "Climbing New Zealand Hero",
+        selector: ".cmp-teaser--hero.cmp-teaser--imagebottom",
         style: null,
         blocks: ["hero-banner"],
-        defaultContent: ["h1.heading-size-extra-large"]
+        defaultContent: []
       },
       {
-        id: "section-2-products",
-        name: "Explore Products Section",
-        selector: ".interactive-studio-content-spot",
+        id: "section-4",
+        name: "Adventures List",
+        selector: "main.cmp-layout-container--fixed:last-of-type",
         style: null,
-        blocks: ["cards-product"],
-        defaultContent: ["h2.heading-size-large"]
-      },
-      {
-        id: "section-3-articles",
-        name: "Featured Articles Section",
-        selector: ".hp-personalization-articles",
-        style: "light",
         blocks: ["cards-editorial"],
-        defaultContent: []
-      },
-      {
-        id: "section-4-compact",
-        name: "Compact Equipment Hub Section",
-        selector: ".offers-personalization",
-        style: null,
-        blocks: ["hero-split"],
-        defaultContent: []
-      },
-      {
-        id: "section-5-quick-links",
-        name: "Services & Support Quick Links",
-        selector: [".hp-personalization-quick-links", ".background-spacing-no-bottom"],
-        style: "light",
-        blocks: ["columns-links"],
-        defaultContent: []
-      },
-      {
-        id: "section-6-about",
-        name: "About / Resources Section",
-        selector: [".hp-personalization-about", ".background-spacing-no-top"],
-        style: null,
-        blocks: ["columns-info"],
-        defaultContent: []
+        defaultContent: [
+          ".cmp-title .cmp-title__text",
+          ".cmp-button--primary",
+          ".cmp-separator"
+        ]
       }
     ]
   };
@@ -368,9 +261,7 @@ var CustomImportScript = (() => {
     ...PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [transform2] : []
   ];
   function executeTransformers(hookName, element, payload) {
-    const enhancedPayload = __spreadProps(__spreadValues({}, payload), {
-      template: PAGE_TEMPLATE
-    });
+    const enhancedPayload = Object.assign({}, payload, { template: PAGE_TEMPLATE });
     transformers.forEach((transformerFn) => {
       try {
         transformerFn.call(null, hookName, element, enhancedPayload);
@@ -417,9 +308,15 @@ var CustomImportScript = (() => {
       WebImporter.rules.createMetadata(main, document);
       WebImporter.rules.transformBackgroundImages(main, document);
       WebImporter.rules.adjustImageUrls(main, url, params.originalURL);
-      const path = WebImporter.FileUtils.sanitizePath(
-        new URL(params.originalURL).pathname.replace(/\/$/, "").replace(/\.html$/, "")
-      );
+      let pathname;
+      try {
+        pathname = new URL(params.originalURL).pathname;
+      } catch (e) {
+        pathname = "/";
+      }
+      pathname = pathname.replace(/\/$/, "").replace(/\.html$/, "");
+      if (!pathname) pathname = "/index";
+      const path = WebImporter.FileUtils.sanitizePath(pathname);
       return [{
         element: main,
         path,

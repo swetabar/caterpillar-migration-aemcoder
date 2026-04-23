@@ -1,127 +1,111 @@
 /* eslint-disable */
 /* global WebImporter */
 
+// Polyfill process.cwd for browser context (helix-importer requires it)
+if (typeof globalThis.process === 'undefined') {
+  globalThis.process = { cwd: () => '/', chdir: () => {}, umask: () => 0 };
+} else if (typeof globalThis.process.cwd !== 'function') {
+  globalThis.process.cwd = () => '/';
+}
+
 // PARSER IMPORTS
-import heroBannerParser from './parsers/hero-banner.js';
-import cardsProductParser from './parsers/cards-product.js';
+import carouselHeroParser from './parsers/carousel-hero.js';
+import heroFeaturedParser from './parsers/hero-featured.js';
 import cardsEditorialParser from './parsers/cards-editorial.js';
-import heroSplitParser from './parsers/hero-split.js';
-import columnsLinksParser from './parsers/columns-links.js';
-import columnsInfoParser from './parsers/columns-info.js';
+import heroBannerParser from './parsers/hero-banner.js';
 
 // TRANSFORMER IMPORTS
-import catCleanupTransformer from './transformers/cat-cleanup.js';
-import catSectionsTransformer from './transformers/cat-sections.js';
+import wkndCleanupTransformer from './transformers/wknd-cleanup.js';
+import wkndSectionsTransformer from './transformers/wknd-sections.js';
 
 // PARSER REGISTRY
 const parsers = {
-  'hero-banner': heroBannerParser,
-  'cards-product': cardsProductParser,
+  'carousel-hero': carouselHeroParser,
+  'hero-featured': heroFeaturedParser,
   'cards-editorial': cardsEditorialParser,
-  'hero-split': heroSplitParser,
-  'columns-links': columnsLinksParser,
-  'columns-info': columnsInfoParser,
+  'hero-banner': heroBannerParser,
 };
 
 // PAGE TEMPLATE CONFIGURATION (embedded from page-templates.json)
 const PAGE_TEMPLATE = {
   name: 'homepage',
-  description: 'Caterpillar main homepage with hero, product categories, and promotional content',
+  description: 'WKND site homepage with hero carousel, featured content, article listings, and adventure listings',
   urls: [
-    'https://www.cat.com/en_US.html',
+    'https://wknd.site/',
   ],
   blocks: [
     {
-      name: 'hero-banner',
-      instances: ['.teaser--hero'],
+      name: 'carousel-hero',
+      instances: ['.cmp-carousel--hero'],
     },
     {
-      name: 'cards-product',
-      instances: ['.list--simple-product'],
+      name: 'hero-featured',
+      instances: ['.cmp-teaser--featured'],
     },
     {
       name: 'cards-editorial',
-      instances: ['.editorial-card--3-col', '.editorial-card--wrapper'],
+      instances: ['.image-list.list'],
     },
     {
-      name: 'hero-split',
-      instances: ['.teaser--checkerboard'],
-    },
-    {
-      name: 'columns-links',
-      instances: ['.hp-personalization-quick-links .teaser--tile-text'],
-    },
-    {
-      name: 'columns-info',
-      instances: ['.hp-personalization-about .teaser--tile-text'],
+      name: 'hero-banner',
+      instances: ['.cmp-teaser--hero.cmp-teaser--imagebottom'],
     },
   ],
   sections: [
     {
-      id: 'section-1-hero',
-      name: 'Hero Section',
-      selector: '.hp-personlization-teaser-hero',
+      id: 'section-1',
+      name: 'Hero Carousel',
+      selector: '.cmp-carousel--hero',
+      style: null,
+      blocks: ['carousel-hero'],
+      defaultContent: [],
+    },
+    {
+      id: 'section-2',
+      name: 'Featured Article and Recent Articles',
+      selector: 'main.cmp-layout-container--fixed:first-of-type',
+      style: null,
+      blocks: ['hero-featured', 'cards-editorial'],
+      defaultContent: [
+        '.cmp-title--underline .cmp-title__text',
+        '.cmp-button--primary',
+        '.cmp-separator',
+      ],
+    },
+    {
+      id: 'section-3',
+      name: 'Climbing New Zealand Hero',
+      selector: '.cmp-teaser--hero.cmp-teaser--imagebottom',
       style: null,
       blocks: ['hero-banner'],
-      defaultContent: ['h1.heading-size-extra-large'],
+      defaultContent: [],
     },
     {
-      id: 'section-2-products',
-      name: 'Explore Products Section',
-      selector: '.interactive-studio-content-spot',
+      id: 'section-4',
+      name: 'Adventures List',
+      selector: 'main.cmp-layout-container--fixed:last-of-type',
       style: null,
-      blocks: ['cards-product'],
-      defaultContent: ['h2.heading-size-large'],
-    },
-    {
-      id: 'section-3-articles',
-      name: 'Featured Articles Section',
-      selector: '.hp-personalization-articles',
-      style: 'light',
       blocks: ['cards-editorial'],
-      defaultContent: [],
-    },
-    {
-      id: 'section-4-compact',
-      name: 'Compact Equipment Hub Section',
-      selector: '.offers-personalization',
-      style: null,
-      blocks: ['hero-split'],
-      defaultContent: [],
-    },
-    {
-      id: 'section-5-quick-links',
-      name: 'Services & Support Quick Links',
-      selector: ['.hp-personalization-quick-links', '.background-spacing-no-bottom'],
-      style: 'light',
-      blocks: ['columns-links'],
-      defaultContent: [],
-    },
-    {
-      id: 'section-6-about',
-      name: 'About / Resources Section',
-      selector: ['.hp-personalization-about', '.background-spacing-no-top'],
-      style: null,
-      blocks: ['columns-info'],
-      defaultContent: [],
+      defaultContent: [
+        '.cmp-title .cmp-title__text',
+        '.cmp-button--primary',
+        '.cmp-separator',
+      ],
     },
   ],
 };
 
 // TRANSFORMER REGISTRY
 const transformers = [
-  catCleanupTransformer,
-  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [catSectionsTransformer] : []),
+  wkndCleanupTransformer,
+  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [wkndSectionsTransformer] : []),
 ];
 
 /**
  * Execute all page transformers for a specific hook
  */
 function executeTransformers(hookName, element, payload) {
-  const enhancedPayload = {
-    ...payload,
-    template: PAGE_TEMPLATE,
-  };
+  const enhancedPayload = Object.assign({}, payload, { template: PAGE_TEMPLATE });
   transformers.forEach((transformerFn) => {
     try {
       transformerFn.call(null, hookName, element, enhancedPayload);
@@ -185,9 +169,15 @@ export default {
     WebImporter.rules.adjustImageUrls(main, url, params.originalURL);
 
     // 6. Generate sanitized path
-    const path = WebImporter.FileUtils.sanitizePath(
-      new URL(params.originalURL).pathname.replace(/\/$/, '').replace(/\.html$/, ''),
-    );
+    let pathname;
+    try {
+      pathname = new URL(params.originalURL).pathname;
+    } catch (e) {
+      pathname = '/';
+    }
+    pathname = pathname.replace(/\/$/, '').replace(/\.html$/, '');
+    if (!pathname) pathname = '/index';
+    const path = WebImporter.FileUtils.sanitizePath(pathname);
 
     return [{
       element: main,
