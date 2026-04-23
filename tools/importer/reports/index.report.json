@@ -1,0 +1,15 @@
+{
+  "status": "success",
+  "url": "https://wknd.site/",
+  "path": "index",
+  "timestamp": "2026-04-23T16:40:48.554Z",
+  "title": "WKND Adventures and Travel",
+  "template": "homepage",
+  "blocks": [
+    "carousel-hero",
+    "hero-featured",
+    "cards-editorial",
+    "cards-editorial",
+    "hero-banner"
+  ]
+}

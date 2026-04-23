@@ -1,0 +1,38 @@
+{
+  "variantName": "hero-featured",
+  "baseBlock": "hero",
+  "version": "1.0.0",
+  "created": "2026-04-23T16:28:00.000Z",
+  "sourceContext": {
+    "originUrl": "https://wknd.site/",
+    "originPage": "WKND homepage",
+    "blockPosition": "middle"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "editorial",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "pretitle + heading + description + CTA + image",
+    "buttonCount": 1,
+    "imageCount": 1
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "featured article teasers",
+      "editorial highlight sections",
+      "content spotlight with image and text side-by-side"
+    ],
+    "notSuitableFor": [
+      "full-width hero banners",
+      "minimal text-only headers"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["/content/index"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-23T16:28:00.000Z"
+  }
+}

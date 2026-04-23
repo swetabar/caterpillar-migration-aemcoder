@@ -2,37 +2,45 @@
 /* global WebImporter */
 
 /**
- * Parser for cards-editorial. Base: cards.
- * Source: https://www.cat.com/en_US.html
- * Selector: .editorial-card--3-col, .editorial-card--wrapper
- * Cards block: 2 columns per row. Col 1 = image, Col 2 = heading + description + link
+ * Parser for cards-editorial variant.
+ * Base block: cards
+ * Source: https://wknd.site/
+ * Selector: .image-list.list
+ * Cards block: 2 columns per row. Col 1 = image, Col 2 = heading + description
  */
 export default function parse(element, { document }) {
-  const items = element.querySelectorAll('.editorial-card__item');
+  const items = element.querySelectorAll('.cmp-image-list__item');
   const cells = [];
 
   items.forEach((item) => {
-    const img = item.querySelector('.editorial-card__item--img-wrap img, figure img, img');
-    const heading = item.querySelector('h2, h3, [id="defaultHeadlineText"]');
-    const description = item.querySelector('.inner__right p, .editorial-card__item--text-wrap p');
-    const link = item.querySelector('a[href]');
+    // Col 1: Image
+    const img = item.querySelector('.cmp-image-list__item-image img');
 
-    const imageCell = [];
-    if (img) imageCell.push(img);
+    // Col 2: Content (title as linked heading, description)
+    const titleLink = item.querySelector('.cmp-image-list__item-title-link');
+    const title = item.querySelector('.cmp-image-list__item-title');
+    const description = item.querySelector('.cmp-image-list__item-description');
 
-    const textCell = [];
-    if (heading) textCell.push(heading);
-    if (description) textCell.push(description);
-    if (link) {
-      const a = document.createElement('a');
-      a.href = link.href;
-      a.textContent = heading ? heading.textContent.trim() : 'Read More';
-      textCell.push(a);
+    const contentCell = [];
+    if (titleLink) {
+      const h3 = document.createElement('h3');
+      const link = document.createElement('a');
+      link.href = titleLink.href;
+      link.textContent = title ? title.textContent : titleLink.textContent;
+      h3.append(link);
+      contentCell.push(h3);
+    } else if (title) {
+      const h3 = document.createElement('h3');
+      h3.textContent = title.textContent;
+      contentCell.push(h3);
+    }
+    if (description) {
+      const p = document.createElement('p');
+      p.textContent = description.textContent;
+      contentCell.push(p);
     }
 
-    if (imageCell.length > 0 || textCell.length > 0) {
-      cells.push([imageCell.length > 0 ? imageCell : '', textCell.length > 0 ? textCell : '']);
-    }
+    cells.push([img || '', contentCell]);
   });
 
   const block = WebImporter.Blocks.createBlock(document, { name: 'cards-editorial', cells });
