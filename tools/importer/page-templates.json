@@ -3,85 +3,10 @@
     {
       "name": "homepage",
       "urls": [
-        "https://www.cat.com/en_US.html"
+        "https://wknd.site/"
       ],
-      "description": "Caterpillar main homepage with hero, product categories, and promotional content",
-      "blocks": [
-        {
-          "name": "hero-banner",
-          "instances": [".teaser--hero"]
-        },
-        {
-          "name": "cards-product",
-          "instances": [".list--simple-product"]
-        },
-        {
-          "name": "cards-editorial",
-          "instances": [".editorial-card--3-col", ".editorial-card--wrapper"]
-        },
-        {
-          "name": "hero-split",
-          "instances": [".teaser--checkerboard"]
-        },
-        {
-          "name": "columns-links",
-          "instances": [".hp-personalization-quick-links .teaser--tile-text"]
-        },
-        {
-          "name": "columns-info",
-          "instances": [".hp-personalization-about .teaser--tile-text"]
-        }
-      ],
-      "sections": [
-        {
-          "id": "section-1-hero",
-          "name": "Hero Section",
-          "selector": ".hp-personlization-teaser-hero",
-          "style": null,
-          "blocks": ["hero-banner"],
-          "defaultContent": ["h1.heading-size-extra-large"]
-        },
-        {
-          "id": "section-2-products",
-          "name": "Explore Products Section",
-          "selector": ".interactive-studio-content-spot",
-          "style": null,
-          "blocks": ["cards-product"],
-          "defaultContent": ["h2.heading-size-large"]
-        },
-        {
-          "id": "section-3-articles",
-          "name": "Featured Articles Section",
-          "selector": ".hp-personalization-articles",
-          "style": "light",
-          "blocks": ["cards-editorial"],
-          "defaultContent": []
-        },
-        {
-          "id": "section-4-compact",
-          "name": "Compact Equipment Hub Section",
-          "selector": ".offers-personalization",
-          "style": null,
-          "blocks": ["hero-split"],
-          "defaultContent": []
-        },
-        {
-          "id": "section-5-quick-links",
-          "name": "Services & Support Quick Links",
-          "selector": [".hp-personalization-quick-links", ".background-spacing-no-bottom"],
-          "style": "light",
-          "blocks": ["columns-links"],
-          "defaultContent": []
-        },
-        {
-          "id": "section-6-about",
-          "name": "About / Resources Section",
-          "selector": [".hp-personalization-about", ".background-spacing-no-top"],
-          "style": null,
-          "blocks": ["columns-info"],
-          "defaultContent": []
-        }
-      ]
+      "description": "WKND homepage with hero, featured adventures, and promotional content",
+      "blocks": []
     }
   ]
 }
