@@ -1,0 +1,38 @@
+{
+  "variantName": "cards-destination",
+  "baseBlock": "cards",
+  "version": "1.0.0",
+  "created": "2026-04-24T14:56:30.000Z",
+  "sourceContext": {
+    "originUrl": "https://wknd.site/",
+    "originPage": "WKND homepage",
+    "blockPosition": "bottom"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "destination",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "image + label",
+    "buttonCount": 0,
+    "imageCount": 4
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "destination/category tiles",
+      "location listings",
+      "visual navigation cards with label only"
+    ],
+    "notSuitableFor": [
+      "editorial articles with descriptions",
+      "product cards with details"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["/"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-24T14:56:30.000Z"
+  }
+}
