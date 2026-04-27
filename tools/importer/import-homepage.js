@@ -2,102 +2,139 @@
 /* global WebImporter */
 
 // PARSER IMPORTS
-import carouselHeroParser from './parsers/carousel-hero.js';
-import heroSplitParser from './parsers/hero-split.js';
+import heroShowcaseParser from './parsers/hero-showcase.js';
+import columnsArticleParser from './parsers/columns-article.js';
+import cardsGalleryParser from './parsers/cards-gallery.js';
+import tabsTestimonialParser from './parsers/tabs-testimonial.js';
 import cardsEditorialParser from './parsers/cards-editorial.js';
-import heroFeatureParser from './parsers/hero-feature.js';
-import cardsDestinationParser from './parsers/cards-destination.js';
+import accordionFaqParser from './parsers/accordion-faq.js';
+import heroCtaParser from './parsers/hero-cta.js';
 
-// TRANSFORMER IMPORTS
-import wkndCleanupTransformer from './transformers/wknd-cleanup.js';
-import wkndSectionsTransformer from './transformers/wknd-sections.js';
-
-// PAGE TEMPLATE CONFIGURATION - Embedded from page-templates.json
-const PAGE_TEMPLATE = {
-  name: 'homepage',
-  description: 'WKND homepage with hero carousel, featured article, recent articles, next adventures, and destinations',
-  urls: [
-    'https://wknd.site/',
-  ],
-  blocks: [
-    {
-      name: 'carousel-hero',
-      instances: ['#carousel-43c8d133ed'],
-    },
-    {
-      name: 'hero-split',
-      instances: ['.teaser.cmp-teaser--featured'],
-    },
-    {
-      name: 'cards-editorial',
-      instances: ['div:has(> #title-c2d2b28d00) + .image-list.list'],
-    },
-    {
-      name: 'hero-feature',
-      instances: ['.cmp-teaser--hero.cmp-teaser--imagebottom'],
-    },
-    {
-      name: 'cards-destination',
-      instances: ['div:has(> #title-ca6ac0fe65) + .image-list.list'],
-    },
-  ],
-  sections: [
-    {
-      id: 'section-1-hero-carousel',
-      name: 'Hero Carousel',
-      selector: '#carousel-43c8d133ed',
-      style: null,
-      blocks: ['carousel-hero'],
-      defaultContent: [],
-    },
-    {
-      id: 'section-2-featured-article',
-      name: 'Featured Article Teaser',
-      selector: '.teaser.cmp-teaser--featured',
-      style: null,
-      blocks: ['hero-split'],
-      defaultContent: [],
-    },
-    {
-      id: 'section-3-recent-articles',
-      name: 'Recent Articles',
-      selector: 'main.cmp-layout-container--fixed',
-      style: null,
-      blocks: ['cards-editorial'],
-      defaultContent: ['#title-c2d2b28d00 .cmp-title__text', '#button-2e6d32893a'],
-    },
-    {
-      id: 'section-4-next-adventures',
-      name: 'Next Adventures Featured',
-      selector: '.cmp-teaser--hero.cmp-teaser--imagebottom',
-      style: null,
-      blocks: ['hero-feature'],
-      defaultContent: ['#title-971080d74b .cmp-title__text'],
-    },
-    {
-      id: 'section-5-destinations',
-      name: 'Where do you want to go?',
-      selector: 'main:has(#title-ca6ac0fe65)',
-      style: null,
-      blocks: ['cards-destination'],
-      defaultContent: ['#title-ca6ac0fe65 .cmp-title__text', '#button-b6562c963d'],
-    },
-  ],
-};
+// TRANSFORMER IMPORTS (for wknd-trendsetters.site)
+import cleanupTransformer from './transformers/wknd-trendsetters-cleanup.js';
+import sectionsTransformer from './transformers/wknd-trendsetters-sections.js';
 
 // PARSER REGISTRY
 const parsers = {
-  'carousel-hero': carouselHeroParser,
-  'hero-split': heroSplitParser,
+  'hero-showcase': heroShowcaseParser,
+  'columns-article': columnsArticleParser,
+  'cards-gallery': cardsGalleryParser,
+  'tabs-testimonial': tabsTestimonialParser,
   'cards-editorial': cardsEditorialParser,
-  'hero-feature': heroFeatureParser,
-  'cards-destination': cardsDestinationParser,
+  'accordion-faq': accordionFaqParser,
+  'hero-cta': heroCtaParser,
+};
+
+// PAGE TEMPLATE CONFIGURATION - embedded from page-templates.json
+const PAGE_TEMPLATE = {
+  name: 'homepage',
+  description: 'Homepage template for wknd-trendsetters.site',
+  urls: [
+    'https://www.wknd-trendsetters.site/'
+  ],
+  blocks: [
+    {
+      name: 'hero-showcase',
+      instances: ['header.secondary-section .grid-layout.tablet-1-column.grid-gap-xxl']
+    },
+    {
+      name: 'columns-article',
+      instances: ['main > section:nth-of-type(1) .grid-layout.tablet-1-column.grid-gap-lg']
+    },
+    {
+      name: 'cards-gallery',
+      instances: ['main > section:nth-of-type(2) .grid-layout.desktop-4-column']
+    },
+    {
+      name: 'tabs-testimonial',
+      instances: ['main > section:nth-of-type(3) .tabs-wrapper']
+    },
+    {
+      name: 'cards-editorial',
+      instances: ['main > section:nth-of-type(4) .grid-layout.desktop-4-column']
+    },
+    {
+      name: 'accordion-faq',
+      instances: ['main > section:nth-of-type(5) .faq-list']
+    },
+    {
+      name: 'hero-cta',
+      instances: ['main > section.inverse-section .grid-layout']
+    }
+  ],
+  sections: [
+    {
+      id: 'section-1',
+      name: 'Hero Showcase',
+      selector: 'header.secondary-section',
+      style: null,
+      blocks: ['hero-showcase'],
+      defaultContent: []
+    },
+    {
+      id: 'section-2',
+      name: 'Featured Article Teaser',
+      selector: 'main > section:nth-of-type(1)',
+      style: null,
+      blocks: ['columns-article'],
+      defaultContent: []
+    },
+    {
+      id: 'section-3',
+      name: 'Style in Every Snapshot',
+      selector: 'main > section:nth-of-type(2)',
+      style: null,
+      blocks: ['cards-gallery'],
+      defaultContent: [
+        'main > section:nth-of-type(2) .utility-text-align-center h2',
+        'main > section:nth-of-type(2) .utility-text-align-center p'
+      ]
+    },
+    {
+      id: 'section-4',
+      name: 'Testimonial Tabs',
+      selector: 'main > section:nth-of-type(3)',
+      style: null,
+      blocks: ['tabs-testimonial'],
+      defaultContent: []
+    },
+    {
+      id: 'section-5',
+      name: 'Latest Articles',
+      selector: 'main > section:nth-of-type(4)',
+      style: 'light-grey',
+      blocks: ['cards-editorial'],
+      defaultContent: [
+        'main > section:nth-of-type(4) .utility-text-align-center h2',
+        'main > section:nth-of-type(4) .utility-text-align-center p'
+      ]
+    },
+    {
+      id: 'section-6',
+      name: 'FAQ',
+      selector: 'main > section:nth-of-type(5)',
+      style: null,
+      blocks: ['accordion-faq'],
+      defaultContent: [
+        'main > section:nth-of-type(5) h2',
+        'main > section:nth-of-type(5) .subheading'
+      ]
+    },
+    {
+      id: 'section-7',
+      name: 'CTA Overlay',
+      selector: 'main > section.inverse-section',
+      style: null,
+      blocks: ['hero-cta'],
+      defaultContent: []
+    }
+  ]
 };
 
 // TRANSFORMER REGISTRY
 const transformers = [
-  wkndCleanupTransformer,
-  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [wkndSectionsTransformer] : []),
+  cleanupTransformer,
+  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [sectionsTransformer] : []),
 ];
 
 /**
@@ -108,6 +145,7 @@ function executeTransformers(hookName, element, payload) {
     ...payload,
     template: PAGE_TEMPLATE,
   };
+
   transformers.forEach((transformerFn) => {
     try {
       transformerFn.call(null, hookName, element, enhancedPayload);
@@ -122,15 +160,10 @@ function executeTransformers(hookName, element, payload) {
  */
 function findBlocksOnPage(document, template) {
   const pageBlocks = [];
+
   template.blocks.forEach((blockDef) => {
     blockDef.instances.forEach((selector) => {
-      let elements;
-      try {
-        elements = document.querySelectorAll(selector);
-      } catch (e) {
-        console.warn(`Invalid selector for block "${blockDef.name}": ${selector}`);
-        return;
-      }
+      const elements = document.querySelectorAll(selector);
       if (elements.length === 0) {
         console.warn(`Block "${blockDef.name}" selector not found: ${selector}`);
       }
@@ -144,6 +177,7 @@ function findBlocksOnPage(document, template) {
       });
     });
   });
+
   console.log(`Found ${pageBlocks.length} block instances on page`);
   return pageBlocks;
 }
@@ -153,10 +187,10 @@ export default {
     const { document, url, params } = payload;
     const main = document.body;
 
-    // 1. Execute beforeTransform (cleanup)
+    // 1. beforeTransform cleanup
     executeTransformers('beforeTransform', main, payload);
 
-    // 2. Find and parse blocks
+    // 2. find and parse blocks
     const pageBlocks = findBlocksOnPage(document, PAGE_TEMPLATE);
     pageBlocks.forEach((block) => {
       const parser = parsers[block.name];
@@ -171,19 +205,19 @@ export default {
       }
     });
 
-    // 3. Execute afterTransform (sections + final cleanup)
+    // 3. afterTransform cleanup (adds section breaks/metadata)
     executeTransformers('afterTransform', main, payload);
 
-    // 4. Apply WebImporter built-in rules
+    // 4. WebImporter built-in rules
     const hr = document.createElement('hr');
     main.appendChild(hr);
     WebImporter.rules.createMetadata(main, document);
     WebImporter.rules.transformBackgroundImages(main, document);
     WebImporter.rules.adjustImageUrls(main, url, params.originalURL);
 
-    // 5. Generate sanitized path
+    // 5. Sanitize path
     const path = WebImporter.FileUtils.sanitizePath(
-      new URL(params.originalURL).pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/index',
+      new URL(params.originalURL).pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/index'
     );
 
     return [{

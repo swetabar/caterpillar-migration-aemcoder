@@ -1,0 +1,1 @@
+Hero block (hero-feature variant) - large featured teaser with image above/below content. Contains heading, description, and CTA link.

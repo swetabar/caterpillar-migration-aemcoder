@@ -1,0 +1,39 @@
+{
+  "variantName": "hero-showcase",
+  "baseBlock": "hero",
+  "version": "1.0.0",
+  "created": "2026-04-27T14:05:30.000Z",
+  "sourceContext": {
+    "originUrl": "https://www.wknd-trendsetters.site/",
+    "originPage": "WKND Trendsetters homepage",
+    "blockPosition": "top"
+  },
+  "visualCharacteristics": {
+    "colorScheme": "light",
+    "density": "spacious",
+    "purpose": "hero",
+    "imagePattern": "large"
+  },
+  "contentPattern": {
+    "structure": "heading + subheading + 2 CTAs + image stack",
+    "buttonCount": 2,
+    "imageCount": 3
+  },
+  "reuseGuidance": {
+    "suitableFor": [
+      "homepage hero with side-by-side text and multiple images",
+      "showcase hero with stack of featured imagery",
+      "editorial homepage intros with bold typography"
+    ],
+    "notSuitableFor": [
+      "single-image hero banners",
+      "background-image overlay heros (use hero-cta)",
+      "simple text-only hero"
+    ]
+  },
+  "usage": {
+    "pagesUsing": ["/"],
+    "reuseCount": 1,
+    "lastUsed": "2026-04-27T14:05:30.000Z"
+  }
+}

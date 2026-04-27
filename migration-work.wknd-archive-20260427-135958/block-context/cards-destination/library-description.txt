@@ -1,0 +1,1 @@
+Cards block (cards-destination variant) - simple image + label tiles for destinations or categories. Each row = one card with image in column 1 and short label/link in column 2.
