@@ -1,0 +1,1 @@
+Cards block (cards-editorial variant) - article teaser cards with image, title, and description. Each row = one card. 2 columns: image left, text right.

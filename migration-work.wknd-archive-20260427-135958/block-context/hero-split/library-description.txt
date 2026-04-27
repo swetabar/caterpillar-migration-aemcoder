@@ -1,0 +1,1 @@
+Hero block (hero-split variant) - feature teaser with image and content side-by-side. Contains eyebrow text, heading, description, and CTA link with a companion image.

@@ -1,0 +1,1 @@
+Carousel block - displays multiple images/slides in a rotating format. Table has 2 columns. Each row is a slide with image (cell 1) and text content (cell 2: heading + description + optional CTA).

@@ -1,0 +1,142 @@
+{
+  "url": "https://wknd.site/",
+  "title": "WKND Adventures and Travel",
+  "sections": [
+    {
+      "id": "section-1-hero-carousel",
+      "name": "Hero Carousel",
+      "style": null,
+      "styleDecision": "SKIP section-metadata - carousel background is image-based (full-bleed slide images)",
+      "selector": ".cmp-carousel",
+      "sequences": [
+        {
+          "id": "seq-1-carousel",
+          "description": "Full-width rotating carousel with 3 slides, each with heading, description, and CTA",
+          "decision": "block",
+          "blockName": "carousel-hero",
+          "blockVariant": "carousel-hero",
+          "reason": "Rotating content panels require carousel block; new variant for homepage hero",
+          "sourceSelector": "#carousel-43c8d133ed"
+        }
+      ]
+    },
+    {
+      "id": "section-2-featured-article",
+      "name": "Featured Article Teaser",
+      "style": null,
+      "styleDecision": "No section-metadata - light background, no distinct color",
+      "selector": ".teaser.cmp-teaser--featured",
+      "sequences": [
+        {
+          "id": "seq-1-featured-teaser",
+          "description": "Two-column layout: image + (eyebrow, heading, paragraph, CTA)",
+          "decision": "block",
+          "blockName": "hero-split",
+          "blockVariant": "hero-split",
+          "reason": "Side-by-side image+content matches existing hero-split variant (reused)",
+          "sourceSelector": "#featured-teaser-home"
+        }
+      ]
+    },
+    {
+      "id": "section-3-recent-articles",
+      "name": "Recent Articles",
+      "style": null,
+      "selector": "main.cmp-layout-container--fixed .image-list",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Underlined heading 'Recent Articles'",
+          "decision": "default",
+          "element": "h2",
+          "reason": "Author can type heading normally"
+        },
+        {
+          "id": "seq-2-cards",
+          "description": "Grid of 4 article cards with image, title, description",
+          "decision": "block",
+          "blockName": "cards-editorial",
+          "blockVariant": "cards-editorial",
+          "reason": "Editorial article cards match existing cards-editorial variant (reused)",
+          "sourceSelector": ".image-list:nth-of-type(1)"
+        },
+        {
+          "id": "seq-3-cta",
+          "description": "Primary yellow CTA button",
+          "decision": "default",
+          "element": "a",
+          "reason": "Single link rendered as button - default content"
+        }
+      ]
+    },
+    {
+      "id": "section-4-next-adventures",
+      "name": "Next Adventures Featured",
+      "style": null,
+      "selector": "main.cmp-layout-container--fixed .cmp-teaser--hero",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Underlined heading 'Next Adventures'",
+          "decision": "default",
+          "element": "h2",
+          "reason": "Author can type heading normally"
+        },
+        {
+          "id": "seq-2-hero-teaser",
+          "description": "Large featured hero teaser with heading, description, CTA, and full-width image",
+          "decision": "block",
+          "blockName": "hero-feature",
+          "blockVariant": "hero-feature",
+          "reason": "Large featured adventure teaser with image; new variant created",
+          "sourceSelector": ".cmp-teaser--hero.cmp-teaser--imagebottom"
+        }
+      ]
+    },
+    {
+      "id": "section-5-destinations",
+      "name": "Where do you want to go?",
+      "style": null,
+      "selector": "main.cmp-layout-container--fixed .image-list",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Heading 'Where do you want to go?'",
+          "decision": "default",
+          "element": "h3",
+          "reason": "Author can type heading normally"
+        },
+        {
+          "id": "seq-2-cards",
+          "description": "Grid of 4 destination cards with image and label",
+          "decision": "block",
+          "blockName": "cards-destination",
+          "blockVariant": "cards-destination",
+          "reason": "Image+label destination tiles; new variant created",
+          "sourceSelector": ".image-list:nth-of-type(2)"
+        },
+        {
+          "id": "seq-3-cta",
+          "description": "Primary yellow CTA button",
+          "decision": "default",
+          "element": "a",
+          "reason": "Single link rendered as button - default content"
+        }
+      ]
+    }
+  ],
+  "blocksUsed": [
+    {"name": "carousel-hero", "baseBlock": "carousel", "source": "new", "fromVanilla": true},
+    {"name": "hero-split", "baseBlock": "hero", "source": "reused", "fromVanilla": false},
+    {"name": "cards-editorial", "baseBlock": "cards", "source": "reused", "fromVanilla": false},
+    {"name": "hero-feature", "baseBlock": "hero", "source": "new", "fromVanilla": true},
+    {"name": "cards-destination", "baseBlock": "cards", "source": "new", "fromVanilla": true}
+  ],
+  "variantMapping": {
+    "carousel": "carousel-hero",
+    "hero-split": "hero-split",
+    "cards-editorial": "cards-editorial",
+    "hero": "hero-feature",
+    "cards": "cards-destination"
+  }
+}

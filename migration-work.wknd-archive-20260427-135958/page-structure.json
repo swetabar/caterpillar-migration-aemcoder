@@ -1,0 +1,119 @@
+{
+  "url": "https://wknd.site/",
+  "title": "WKND Adventures and Travel",
+  "sections": [
+    {
+      "id": "section-1-hero-carousel",
+      "name": "Hero Carousel",
+      "style": null,
+      "backgroundNotes": "Light/white background with full-bleed carousel images",
+      "selector": ".cmp-carousel",
+      "sequences": [
+        {
+          "id": "seq-1-carousel",
+          "description": "Full-width rotating carousel with 3 slides. Each slide shows a large background image with overlaid text card containing heading, descriptive paragraph, and a call-to-action link. Slides labeled 'WKND Adventures', 'San Diego Surf Spots', 'Downhill Skiing Wyoming'. Navigation arrows and tab indicators below."
+        }
+      ]
+    },
+    {
+      "id": "section-2-featured-article",
+      "name": "Featured Article Teaser",
+      "style": null,
+      "backgroundNotes": "Light background, side-by-side image and content card",
+      "selector": ".teaser.cmp-teaser--featured",
+      "sequences": [
+        {
+          "id": "seq-1-featured-teaser",
+          "description": "Two-column layout: large image on left, content card on right with small 'Featured Article' eyebrow label, heading 'Camping in Western Australia', descriptive paragraph, and 'Full Article' call-to-action link."
+        }
+      ]
+    },
+    {
+      "id": "section-3-recent-articles",
+      "name": "Recent Articles",
+      "style": null,
+      "backgroundNotes": "Light background with underlined section title",
+      "selector": "main.cmp-layout-container--fixed:nth-of-type(1) .image-list",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Underlined heading 'Recent Articles'"
+        },
+        {
+          "id": "seq-2-cards",
+          "description": "Grid of 4 article cards. Each card has an image, a short title, and a brief description. Items link to magazine articles."
+        },
+        {
+          "id": "seq-3-cta",
+          "description": "Primary call-to-action button (styled yellow) - likely 'View All' or equivalent"
+        }
+      ]
+    },
+    {
+      "id": "section-4-next-adventures",
+      "name": "Next Adventures Featured",
+      "style": null,
+      "backgroundNotes": "Light background, full-width image above content",
+      "selector": ".teaser.cmp-teaser--hero.cmp-teaser--imagebottom",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Underlined heading 'Next Adventures'"
+        },
+        {
+          "id": "seq-2-hero-teaser",
+          "description": "Large featured teaser for 'Climbing New Zealand': full-width image with overlaid or stacked content block containing heading, descriptive paragraph, and 'See Trip' call-to-action link."
+        }
+      ]
+    },
+    {
+      "id": "section-5-destinations",
+      "name": "Where do you want to go?",
+      "style": null,
+      "backgroundNotes": "Light background with destination grid",
+      "selector": "main.cmp-layout-container--fixed:nth-of-type(2) .image-list",
+      "sequences": [
+        {
+          "id": "seq-1-title",
+          "description": "Heading 'Where do you want to go?'"
+        },
+        {
+          "id": "seq-2-cards",
+          "description": "Grid of 4 destination cards. Each card shows an image and category/location label (e.g., 'TAHOE SKIING', 'WEST COAST CYCLING', 'BALI YOGA', 'WHISTLER BIKE PARK' or similar)."
+        },
+        {
+          "id": "seq-3-cta",
+          "description": "Primary call-to-action button (yellow)"
+        }
+      ]
+    }
+  ],
+  "blockInventory": {
+    "local": [
+      {"name": "cards", "purpose": "Generic card grid"},
+      {"name": "cards-editorial", "purpose": "Editorial style article cards"},
+      {"name": "cards-product", "purpose": "Product-style card grid"},
+      {"name": "columns", "purpose": "Side-by-side columns"},
+      {"name": "columns-info", "purpose": "Columns for info callouts"},
+      {"name": "columns-links", "purpose": "Columns with link lists"},
+      {"name": "hero", "purpose": "Page hero"},
+      {"name": "hero-banner", "purpose": "Hero banner with heading and CTA"},
+      {"name": "hero-split", "purpose": "Split/checkerboard hero with image + text"},
+      {"name": "fragment", "purpose": "Fragment include"},
+      {"name": "header", "purpose": "Site header"},
+      {"name": "footer", "purpose": "Site footer"}
+    ],
+    "blockCollection": [
+      {"name": "hero", "purpose": "Large heading, text, and buttons at top of page"},
+      {"name": "cards", "purpose": "Grid of items with images, headings, descriptions"},
+      {"name": "columns", "purpose": "Side-by-side content"},
+      {"name": "accordion", "purpose": "Expandable Q&A"},
+      {"name": "tabs", "purpose": "Switchable content panels"},
+      {"name": "carousel", "purpose": "Rotating image/content displays"},
+      {"name": "video", "purpose": "Embedded video"},
+      {"name": "table", "purpose": "Data table"},
+      {"name": "search", "purpose": "Search block"},
+      {"name": "embed", "purpose": "Embed external content"}
+    ]
+  }
+}

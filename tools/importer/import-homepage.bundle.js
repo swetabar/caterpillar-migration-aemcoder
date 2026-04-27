@@ -41,135 +41,233 @@ var CustomImportScript = (() => {
     default: () => import_homepage_default
   });
 
-  // tools/importer/parsers/carousel-hero.js
+  // tools/importer/parsers/hero-showcase.js
   function parse(element, { document }) {
-    const slides = Array.from(
-      element.querySelectorAll(":scope > .cmp-carousel__content > .cmp-carousel__item, .cmp-carousel__item")
+    const heading = element.querySelector(
+      ".h1-heading, h1, h2, h3, h4"
     );
-    const uniqueSlides = [...new Set(slides)];
+    const subheading = element.querySelector(
+      ".subheading, p.subheading, p"
+    );
+    const ctaLinks = Array.from(
+      element.querySelectorAll(
+        ".button-group a, a.button"
+      )
+    );
+    const imageGallery = element.querySelector(
+      ":scope > .grid-layout, :scope > div.grid-layout"
+    );
+    const images = imageGallery ? Array.from(imageGallery.querySelectorAll("img")) : Array.from(element.querySelectorAll("img.cover-image, img"));
     const cells = [];
-    uniqueSlides.forEach((slide) => {
-      const image = slide.querySelector(".cmp-teaser__image img, img.cmp-image__image, img");
-      const heading = slide.querySelector(
-        ".cmp-teaser__title, h1, h2, h3"
-      );
-      const description = slide.querySelector(".cmp-teaser__description, p");
-      const ctaLinks = Array.from(
-        slide.querySelectorAll(".cmp-teaser__action-container a, a.cmp-teaser__action-link")
-      );
-      const uniqueCtas = [...new Set(ctaLinks)];
-      const contentCell = [];
-      if (heading) contentCell.push(heading);
-      if (description) contentCell.push(description);
-      uniqueCtas.forEach((a) => contentCell.push(a));
-      if (image || contentCell.length > 0) {
-        cells.push([image || "", contentCell]);
-      }
-    });
+    if (imageGallery && images.length > 0) {
+      cells.push([imageGallery]);
+    } else if (images.length > 0) {
+      cells.push([images]);
+    }
+    const contentWrapper = document.createElement("div");
+    if (heading) contentWrapper.append(heading);
+    if (subheading) contentWrapper.append(subheading);
+    ctaLinks.forEach((link) => contentWrapper.append(link));
+    cells.push([contentWrapper]);
     const block = WebImporter.Blocks.createBlock(document, {
-      name: "carousel-hero",
+      name: "hero-showcase",
       cells
     });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/hero-split.js
+  // tools/importer/parsers/columns-article.js
   function parse2(element, { document }) {
+    const columns = Array.from(element.querySelectorAll(":scope > div"));
     const image = element.querySelector(
-      ".cmp-teaser__image img, .cmp-image img, img"
+      'img.cover-image, img[class*="cover"], img'
     );
-    const contentRoot = element.querySelector(".cmp-teaser__content") || element;
-    const pretitle = contentRoot.querySelector(
-      '.cmp-teaser__pretitle, [class*="eyebrow"], [class*="pretitle"]'
-    );
-    const heading = contentRoot.querySelector(
-      ".cmp-teaser__title, h1, h2, h3"
-    );
-    const descriptionSource = contentRoot.querySelector(
-      '.cmp-teaser__description, [class*="description"]'
-    );
-    let description = null;
-    if (descriptionSource) {
-      const descText = descriptionSource.textContent.trim();
-      if (descText) {
-        description = document.createElement("p");
-        description.innerHTML = descriptionSource.innerHTML;
+    const textColumn = columns.find((col) => !col.querySelector("img.cover-image")) || columns.find((col) => col !== (image && image.closest(":scope > div"))) || columns[1] || null;
+    const textCell = [];
+    if (textColumn) {
+      const breadcrumbs = textColumn.querySelector(".breadcrumbs");
+      if (breadcrumbs) {
+        const crumbLinks = Array.from(
+          breadcrumbs.querySelectorAll('a.text-link, a[class*="text-link"], a')
+        );
+        if (crumbLinks.length) {
+          const crumbP = document.createElement("p");
+          crumbLinks.forEach((a, idx) => {
+            crumbP.appendChild(a);
+            if (idx < crumbLinks.length - 1) {
+              crumbP.appendChild(document.createTextNode(" \u203A "));
+            }
+          });
+          textCell.push(crumbP);
+        }
+      }
+      const heading = textColumn.querySelector(
+        'h1.h2-heading, h2.h2-heading, h2, h1, h3, [class*="heading"]'
+      );
+      if (heading) textCell.push(heading);
+      const bylineWrapper = Array.from(textColumn.children).find(
+        (child) => child !== breadcrumbs && child !== heading && child.querySelector('.flex-horizontal, [class*="flex-"]')
+      );
+      if (bylineWrapper) {
+        const bylineRows = Array.from(
+          bylineWrapper.querySelectorAll(":scope > .flex-horizontal, :scope > div")
+        );
+        bylineRows.forEach((row) => {
+          const text = row.textContent.replace(/\s+/g, " ").trim();
+          if (text) {
+            const p = document.createElement("p");
+            p.textContent = text;
+            textCell.push(p);
+          }
+        });
+      } else {
+        const bylineSpans = Array.from(
+          textColumn.querySelectorAll('.paragraph-sm, span[class*="paragraph"]')
+        );
+        if (bylineSpans.length) {
+          const text = bylineSpans.map((s) => s.textContent.trim()).filter(Boolean).join(" ");
+          if (text) {
+            const p = document.createElement("p");
+            p.textContent = text;
+            textCell.push(p);
+          }
+        }
       }
     }
-    let headingEl = heading;
-    if (headingEl && headingEl.classList && headingEl.classList.contains("cmp-teaser__title")) {
-      const innerHeading = headingEl.querySelector("h1, h2, h3, h4, h5, h6");
-      if (innerHeading) headingEl = innerHeading;
-    }
-    const ctaLinks = Array.from(
-      contentRoot.querySelectorAll(
-        ".cmp-teaser__action-link, .cmp-teaser__action-container a, a.cmp-button, a.button"
-      )
-    );
-    const contentCell = [];
-    if (pretitle) contentCell.push(pretitle);
-    if (headingEl) contentCell.push(headingEl);
-    if (description) contentCell.push(description);
-    contentCell.push(...ctaLinks);
     const cells = [
-      [image || "", contentCell]
+      [image || "", textCell.length ? textCell : ""]
     ];
     const block = WebImporter.Blocks.createBlock(document, {
-      name: "hero-split",
+      name: "columns-article",
+      cells
+    });
+    element.replaceWith(block);
+  }
+
+  // tools/importer/parsers/cards-gallery.js
+  function parse3(element, { document }) {
+    let items = Array.from(
+      element.querySelectorAll(':scope > .utility-aspect-1x1, :scope > [class*="aspect"]')
+    );
+    if (!items.length) {
+      items = Array.from(element.querySelectorAll(":scope > div")).filter(
+        (div) => div.querySelector(":scope > img")
+      );
+    }
+    const cells = [];
+    items.forEach((item) => {
+      const img = item.querySelector("img.cover-image, picture img, img");
+      if (img) {
+        cells.push([img]);
+      }
+    });
+    const block = WebImporter.Blocks.createBlock(document, {
+      name: "cards-gallery",
+      cells
+    });
+    element.replaceWith(block);
+  }
+
+  // tools/importer/parsers/tabs-testimonial.js
+  function parse4(element, { document }) {
+    const tabPanes = Array.from(
+      element.querySelectorAll(":scope > .tabs-content > .tab-pane, .tabs-content > .tab-pane")
+    );
+    const tabButtons = Array.from(
+      element.querySelectorAll(":scope > .tab-menu > button.tab-menu-link, .tab-menu > button.tab-menu-link")
+    );
+    const cells = [];
+    const tabCount = Math.max(tabPanes.length, tabButtons.length);
+    for (let i = 0; i < tabCount; i += 1) {
+      const pane = tabPanes[i];
+      const button = tabButtons[i];
+      const labelCell = document.createElement("div");
+      if (button) {
+        const avatarImg = button.querySelector(".avatar img, img");
+        if (avatarImg) labelCell.append(avatarImg);
+        const labelTextDivs = Array.from(button.querySelectorAll(".paragraph-sm"));
+        const roleDiv = labelTextDivs.find(
+          (d) => !d.querySelector("strong") && d.textContent.trim().length > 0
+        );
+        const labelNameStrong = button.querySelector("strong");
+        if (labelNameStrong) {
+          const nameWrap = document.createElement("p");
+          nameWrap.append(labelNameStrong.cloneNode(true));
+          labelCell.append(nameWrap);
+        }
+        if (roleDiv) labelCell.append(roleDiv.cloneNode(true));
+      }
+      const contentCell = document.createElement("div");
+      if (pane) {
+        const personImg = pane.querySelector("img.cover-image, img");
+        if (personImg) contentCell.append(personImg);
+        const nameContainer = pane.querySelector(".paragraph-xl.utility-margin-bottom-0");
+        let roleEl = null;
+        if (nameContainer && nameContainer.parentElement) {
+          const siblings = Array.from(nameContainer.parentElement.children);
+          const idx = siblings.indexOf(nameContainer);
+          const candidate = siblings[idx + 1];
+          if (candidate && candidate.tagName !== "P" && candidate.textContent.trim().length > 0) {
+            roleEl = candidate;
+          }
+        }
+        const paneNameStrong = pane.querySelector(".paragraph-xl strong, strong");
+        if (paneNameStrong) {
+          const nameWrap = document.createElement("p");
+          nameWrap.append(paneNameStrong.cloneNode(true));
+          contentCell.append(nameWrap);
+        }
+        if (roleEl) contentCell.append(roleEl.cloneNode(true));
+        const quote = pane.querySelector("p.paragraph-xl");
+        if (quote) contentCell.append(quote);
+      }
+      cells.push([labelCell, contentCell]);
+    }
+    const block = WebImporter.Blocks.createBlock(document, {
+      name: "tabs-testimonial",
       cells
     });
     element.replaceWith(block);
   }
 
   // tools/importer/parsers/cards-editorial.js
-  function parse3(element, { document }) {
+  function parse5(element, { document }) {
     const items = Array.from(
       element.querySelectorAll(
-        '.cmp-image-list__item, li[class*="image-list__item"]'
+        ':scope > a.article-card, :scope > a.card-link, :scope > a[class*="article-card"]'
       )
     );
     const cells = [];
     items.forEach((item) => {
       const img = item.querySelector(
-        "img.cmp-image__image, .cmp-image-list__item-image img, img"
+        ".article-card-image img, img.cover-image, img"
       );
-      const titleLink = item.querySelector(
-        'a.cmp-image-list__item-title-link, a[class*="title-link"]'
+      const tag = item.querySelector(
+        '.article-card-meta .tag, .tag, [class*="tag"]:not([class*="tags"])'
       );
-      const titleSpan = item.querySelector(
-        '.cmp-image-list__item-title, [class*="item-title"]:not([class*="title-link"])'
+      const date = item.querySelector(
+        ".article-card-meta .paragraph-sm, .article-card-meta .utility-text-secondary, .article-card-meta time"
       );
-      const description = item.querySelector(
-        '.cmp-image-list__item-description, [class*="item-description"]'
+      const heading = item.querySelector(
+        'h1, h2, h3, h4, h5, h6, [class*="heading"]'
       );
-      const imageLink = item.querySelector(
-        'a.cmp-image-list__item-image-link, a[class*="image-link"]'
-      );
-      const cardHref = imageLink && imageLink.getAttribute("href") || titleLink && titleLink.getAttribute("href") || null;
+      const cardHref = item.getAttribute("href") || null;
+      const linkTitle = heading && heading.textContent.trim() || tag && tag.textContent.trim() || cardHref || "";
       const textCell = [];
-      if (titleSpan || titleLink) {
-        const titleText = titleSpan && titleSpan.textContent.trim() || titleLink && titleLink.textContent.trim() || "";
-        if (titleText) {
-          const strong = document.createElement("strong");
-          strong.textContent = titleText;
-          const titleP = document.createElement("p");
-          titleP.appendChild(strong);
-          textCell.push(titleP);
-        }
+      if (tag && tag.textContent.trim()) {
+        textCell.push(tag);
       }
-      if (description && description.textContent.trim()) {
-        const descP = document.createElement("p");
-        descP.textContent = description.textContent.trim();
-        textCell.push(descP);
+      if (heading && heading.textContent.trim()) {
+        textCell.push(heading);
+      }
+      if (date && date.textContent.trim()) {
+        textCell.push(date);
       }
       if (cardHref) {
-        const linkTitle = titleSpan && titleSpan.textContent.trim() || titleLink && titleLink.textContent.trim() || cardHref;
         const a = document.createElement("a");
         a.href = cardHref;
         a.textContent = linkTitle;
-        const linkP = document.createElement("p");
-        linkP.appendChild(a);
-        textCell.push(linkP);
+        textCell.push(a);
       }
       if (img || textCell.length) {
         cells.push([img || "", textCell.length ? textCell : ""]);
@@ -182,84 +280,83 @@ var CustomImportScript = (() => {
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/hero-feature.js
-  function parse4(element, { document }) {
-    const heading = element.querySelector(
-      ".cmp-teaser__title, h1, h2, h3, h4"
+  // tools/importer/parsers/accordion-faq.js
+  function parse6(element, { document }) {
+    const faqItems = Array.from(
+      element.querySelectorAll(":scope > details.faq-item, details.faq-item")
     );
-    const description = element.querySelector(
-      '.cmp-teaser__description, [class*="teaser__description"], [class*="description"]'
+    const cells = [];
+    faqItems.forEach((item) => {
+      const summary = item.querySelector("summary.faq-question, summary");
+      let titleCell = "";
+      if (summary) {
+        const questionSpan = summary.querySelector("span");
+        if (questionSpan && questionSpan.textContent.trim().length > 0) {
+          titleCell = questionSpan.textContent.trim();
+        } else {
+          titleCell = summary.textContent.trim();
+        }
+      }
+      const answerContainer = item.querySelector(".faq-answer");
+      let contentCell;
+      if (answerContainer) {
+        const answerChildren = Array.from(answerContainer.children);
+        if (answerChildren.length === 1) {
+          contentCell = answerChildren[0];
+        } else if (answerChildren.length > 1) {
+          contentCell = answerChildren;
+        } else {
+          const p = document.createElement("p");
+          p.textContent = answerContainer.textContent.trim();
+          contentCell = p;
+        }
+      } else {
+        contentCell = "";
+      }
+      cells.push([titleCell, contentCell]);
+    });
+    const block = WebImporter.Blocks.createBlock(document, {
+      name: "accordion-faq",
+      cells
+    });
+    element.replaceWith(block);
+  }
+
+  // tools/importer/parsers/hero-cta.js
+  function parse7(element, { document }) {
+    const bgImage = element.querySelector(
+      'img.cover-image, img.utility-overlay, img[class*="cover"], img'
+    );
+    const heading = element.querySelector(
+      ".h1-heading, h1, h2, h3, h4"
+    );
+    const subheading = element.querySelector(
+      ".subheading, p.subheading, .card-body p, p"
     );
     const ctaLinks = Array.from(
       element.querySelectorAll(
-        ".cmp-teaser__action-container a, a.cmp-teaser__action-link"
+        ".button-group a, a.button"
       )
     );
-    const image = element.querySelector(
-      ".cmp-teaser__image img, .cmp-image img, img"
-    );
     const cells = [];
-    if (image) {
-      cells.push([image]);
+    if (bgImage) {
+      cells.push([bgImage]);
     }
     const contentWrapper = document.createElement("div");
     if (heading) contentWrapper.append(heading);
-    if (description) contentWrapper.append(description);
+    if (subheading) contentWrapper.append(subheading);
     ctaLinks.forEach((link) => contentWrapper.append(link));
-    cells.push([contentWrapper]);
+    if (contentWrapper.childNodes.length > 0) {
+      cells.push([contentWrapper]);
+    }
     const block = WebImporter.Blocks.createBlock(document, {
-      name: "hero-feature",
+      name: "hero-cta",
       cells
     });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/cards-destination.js
-  function parse5(element, { document }) {
-    const items = Array.from(
-      element.querySelectorAll(
-        '.cmp-image-list__item, li[class*="image-list__item"]'
-      )
-    );
-    const cells = [];
-    items.forEach((item) => {
-      const img = item.querySelector(
-        "img.cmp-image__image, .cmp-image-list__item-image img, img"
-      );
-      const titleLink = item.querySelector(
-        'a.cmp-image-list__item-title-link, a[class*="title-link"]'
-      );
-      const titleSpan = item.querySelector(
-        '.cmp-image-list__item-title, [class*="item-title"]:not([class*="title-link"])'
-      );
-      const imageLink = item.querySelector(
-        'a.cmp-image-list__item-image-link, a[class*="image-link"]'
-      );
-      const cardHref = titleLink && titleLink.getAttribute("href") || imageLink && imageLink.getAttribute("href") || null;
-      const titleText = titleSpan && titleSpan.textContent.trim() || titleLink && titleLink.textContent.trim() || "";
-      let labelCell = "";
-      if (cardHref && titleText) {
-        const a = document.createElement("a");
-        a.href = cardHref;
-        a.textContent = titleText;
-        labelCell = a;
-      } else if (titleLink) {
-        labelCell = titleLink;
-      } else if (titleText) {
-        labelCell = titleText;
-      }
-      if (img || labelCell) {
-        cells.push([img || "", labelCell]);
-      }
-    });
-    const block = WebImporter.Blocks.createBlock(document, {
-      name: "cards-destination",
-      cells
-    });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/transformers/wknd-cleanup.js
+  // tools/importer/transformers/wknd-trendsetters-cleanup.js
   var TransformHook = {
     beforeTransform: "beforeTransform",
     afterTransform: "afterTransform"
@@ -267,19 +364,15 @@ var CustomImportScript = (() => {
   function transform(hookName, element, payload) {
     if (hookName === TransformHook.beforeTransform) {
       WebImporter.DOMUtils.remove(element, [
-        "iframe#destination_publishing_iframe_wkndsite_0",
-        "iframe.aamIframeLoaded",
-        "#toggleNav",
-        "#mobileNav",
-        ".cmp-navigation--mobile"
+        ".navbar",
+        "a.skip-link"
       ]);
     }
     if (hookName === TransformHook.afterTransform) {
       WebImporter.DOMUtils.remove(element, [
-        "header.cmp-experiencefragment--header",
-        ".cmp-experiencefragment--header",
-        "footer.cmp-experiencefragment--footer",
-        ".cmp-experiencefragment--footer",
+        "footer.footer",
+        "footer.inverse-footer",
+        "footer",
         "script",
         "style",
         "noscript",
@@ -289,18 +382,40 @@ var CustomImportScript = (() => {
     }
   }
 
-  // tools/importer/transformers/wknd-sections.js
+  // tools/importer/transformers/wknd-trendsetters-sections.js
   var TransformHook2 = {
     beforeTransform: "beforeTransform",
     afterTransform: "afterTransform"
   };
   function findSectionElement(root, selector) {
     if (!root || !selector) return null;
-    try {
-      return root.querySelector(selector);
-    } catch (e) {
-      return null;
+    const doc = root.ownerDocument;
+    if (doc) {
+      try {
+        const hit = doc.querySelector(selector);
+        if (hit) return hit;
+      } catch (e) {
+      }
     }
+    try {
+      const hit = root.querySelector(selector);
+      if (hit) return hit;
+    } catch (e) {
+    }
+    const stripped = selector.replace(/^main\s*>?\s*/i, "").trim();
+    if (stripped && stripped !== selector) {
+      try {
+        const hit = root.querySelector(stripped);
+        if (hit) return hit;
+      } catch (e) {
+      }
+      try {
+        const hit = root.querySelector(`:scope > ${stripped}`);
+        if (hit) return hit;
+      } catch (e) {
+      }
+    }
+    return null;
   }
   function transform2(hookName, element, payload) {
     if (hookName === TransformHook2.afterTransform) {
@@ -308,23 +423,22 @@ var CustomImportScript = (() => {
       const sections = template && Array.isArray(template.sections) ? template.sections : [];
       if (sections.length < 2) return;
       const document = element.ownerDocument;
+      if (!document) return;
       const resolved = sections.map((section) => ({
         section,
         el: findSectionElement(element, section.selector)
       }));
       for (let i = resolved.length - 1; i >= 0; i -= 1) {
         const { section, el } = resolved[i];
-        if (!el) continue;
+        if (!el || !el.parentNode) continue;
         if (section.style) {
           const meta = WebImporter.Blocks.createBlock(document, {
             name: "Section Metadata",
             cells: { style: section.style }
           });
-          if (el.parentNode) {
-            el.parentNode.insertBefore(meta, el.nextSibling);
-          }
+          el.parentNode.insertBefore(meta, el.nextSibling);
         }
-        if (i > 0 && el.parentNode && el.previousSibling) {
+        if (i > 0 && el.previousSibling) {
           const hr = document.createElement("hr");
           el.parentNode.insertBefore(hr, el);
         }
@@ -333,83 +447,118 @@ var CustomImportScript = (() => {
   }
 
   // tools/importer/import-homepage.js
+  var parsers = {
+    "hero-showcase": parse,
+    "columns-article": parse2,
+    "cards-gallery": parse3,
+    "tabs-testimonial": parse4,
+    "cards-editorial": parse5,
+    "accordion-faq": parse6,
+    "hero-cta": parse7
+  };
   var PAGE_TEMPLATE = {
     name: "homepage",
-    description: "WKND homepage with hero carousel, featured article, recent articles, next adventures, and destinations",
+    description: "Homepage template for wknd-trendsetters.site",
     urls: [
-      "https://wknd.site/"
+      "https://www.wknd-trendsetters.site/"
     ],
     blocks: [
       {
-        name: "carousel-hero",
-        instances: ["#carousel-43c8d133ed"]
+        name: "hero-showcase",
+        instances: ["header.secondary-section .grid-layout.tablet-1-column.grid-gap-xxl"]
       },
       {
-        name: "hero-split",
-        instances: [".teaser.cmp-teaser--featured"]
+        name: "columns-article",
+        instances: ["main > section:nth-of-type(1) .grid-layout.tablet-1-column.grid-gap-lg"]
+      },
+      {
+        name: "cards-gallery",
+        instances: ["main > section:nth-of-type(2) .grid-layout.desktop-4-column"]
+      },
+      {
+        name: "tabs-testimonial",
+        instances: ["main > section:nth-of-type(3) .tabs-wrapper"]
       },
       {
         name: "cards-editorial",
-        instances: ["div:has(> #title-c2d2b28d00) + .image-list.list"]
+        instances: ["main > section:nth-of-type(4) .grid-layout.desktop-4-column"]
       },
       {
-        name: "hero-feature",
-        instances: [".cmp-teaser--hero.cmp-teaser--imagebottom"]
+        name: "accordion-faq",
+        instances: ["main > section:nth-of-type(5) .faq-list"]
       },
       {
-        name: "cards-destination",
-        instances: ["div:has(> #title-ca6ac0fe65) + .image-list.list"]
+        name: "hero-cta",
+        instances: ["main > section.inverse-section .grid-layout"]
       }
     ],
     sections: [
       {
-        id: "section-1-hero-carousel",
-        name: "Hero Carousel",
-        selector: "#carousel-43c8d133ed",
+        id: "section-1",
+        name: "Hero Showcase",
+        selector: "header.secondary-section",
         style: null,
-        blocks: ["carousel-hero"],
+        blocks: ["hero-showcase"],
         defaultContent: []
       },
       {
-        id: "section-2-featured-article",
+        id: "section-2",
         name: "Featured Article Teaser",
-        selector: ".teaser.cmp-teaser--featured",
+        selector: "main > section:nth-of-type(1)",
         style: null,
-        blocks: ["hero-split"],
+        blocks: ["columns-article"],
         defaultContent: []
       },
       {
-        id: "section-3-recent-articles",
-        name: "Recent Articles",
-        selector: "main.cmp-layout-container--fixed",
+        id: "section-3",
+        name: "Style in Every Snapshot",
+        selector: "main > section:nth-of-type(2)",
         style: null,
+        blocks: ["cards-gallery"],
+        defaultContent: [
+          "main > section:nth-of-type(2) .utility-text-align-center h2",
+          "main > section:nth-of-type(2) .utility-text-align-center p"
+        ]
+      },
+      {
+        id: "section-4",
+        name: "Testimonial Tabs",
+        selector: "main > section:nth-of-type(3)",
+        style: null,
+        blocks: ["tabs-testimonial"],
+        defaultContent: []
+      },
+      {
+        id: "section-5",
+        name: "Latest Articles",
+        selector: "main > section:nth-of-type(4)",
+        style: "light-grey",
         blocks: ["cards-editorial"],
-        defaultContent: ["#title-c2d2b28d00 .cmp-title__text", "#button-2e6d32893a"]
+        defaultContent: [
+          "main > section:nth-of-type(4) .utility-text-align-center h2",
+          "main > section:nth-of-type(4) .utility-text-align-center p"
+        ]
       },
       {
-        id: "section-4-next-adventures",
-        name: "Next Adventures Featured",
-        selector: ".cmp-teaser--hero.cmp-teaser--imagebottom",
+        id: "section-6",
+        name: "FAQ",
+        selector: "main > section:nth-of-type(5)",
         style: null,
-        blocks: ["hero-feature"],
-        defaultContent: ["#title-971080d74b .cmp-title__text"]
+        blocks: ["accordion-faq"],
+        defaultContent: [
+          "main > section:nth-of-type(5) h2",
+          "main > section:nth-of-type(5) .subheading"
+        ]
       },
       {
-        id: "section-5-destinations",
-        name: "Where do you want to go?",
-        selector: "main:has(#title-ca6ac0fe65)",
+        id: "section-7",
+        name: "CTA Overlay",
+        selector: "main > section.inverse-section",
         style: null,
-        blocks: ["cards-destination"],
-        defaultContent: ["#title-ca6ac0fe65 .cmp-title__text", "#button-b6562c963d"]
+        blocks: ["hero-cta"],
+        defaultContent: []
       }
     ]
-  };
-  var parsers = {
-    "carousel-hero": parse,
-    "hero-split": parse2,
-    "cards-editorial": parse3,
-    "hero-feature": parse4,
-    "cards-destination": parse5
   };
   var transformers = [
     transform,
@@ -431,13 +580,7 @@ var CustomImportScript = (() => {
     const pageBlocks = [];
     template.blocks.forEach((blockDef) => {
       blockDef.instances.forEach((selector) => {
-        let elements;
-        try {
-          elements = document.querySelectorAll(selector);
-        } catch (e) {
-          console.warn(`Invalid selector for block "${blockDef.name}": ${selector}`);
-          return;
-        }
+        const elements = document.querySelectorAll(selector);
         if (elements.length === 0) {
           console.warn(`Block "${blockDef.name}" selector not found: ${selector}`);
         }
