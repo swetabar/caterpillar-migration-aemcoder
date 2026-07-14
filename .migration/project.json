@@ -1,5 +1,11 @@
 {
-  "type": "doc",
-  "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json",
-  "contentHostUrl": "https://content.da.live/swetabar/caterpillar-migration-aemcoder/"
+  "type": "da",
+  "sites": {
+    "caterpillar-migration-aemcoder": {
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json",
+      "contentHostUrl": "https://content.da.live/swetabar/caterpillar-migration-aemcoder/",
+      "previewOrg": "swetabar",
+      "previewSite": "caterpillar-migration-aemcoder"
+    }
+  }
 }

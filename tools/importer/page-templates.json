@@ -1,84 +1,119 @@
 {
+  "metadata": {
+    "projectType": "da"
+  },
   "templates": [
     {
       "name": "homepage",
       "urls": [
-        "https://www.cat.com/en_US.html"
+        "https://institut.roche.com/"
       ],
-      "description": "Caterpillar main homepage with hero, product categories, and promotional content",
+      "representativeUrl": "https://institut.roche.com/",
+      "coverageGaps": [],
+      "description": "Institut Roche homepage with header/nav, hero content, multi-column content blocks, article/card grids, and footer",
       "blocks": [
         {
-          "name": "hero-banner",
-          "instances": [".teaser--hero"]
+          "name": "hero-intro",
+          "instances": [
+            "#main-content > div.__block_1.container"
+          ]
         },
         {
-          "name": "cards-product",
-          "instances": [".list--simple-product"]
-        },
-        {
-          "name": "cards-editorial",
-          "instances": [".editorial-card--3-col", ".editorial-card--wrapper"]
-        },
-        {
-          "name": "hero-split",
-          "instances": [".teaser--checkerboard"]
+          "name": "columns-media",
+          "instances": [
+            "#main-content > div.__block_2.container",
+            "#main-content > div.__block_6.container"
+          ]
         },
         {
           "name": "columns-links",
-          "instances": [".hp-personalization-quick-links .teaser--tile-text"]
+          "instances": [
+            "#main-content > div.__block_4.container",
+            "#main-content > div.__block_7.container"
+          ]
         },
         {
-          "name": "columns-info",
-          "instances": [".hp-personalization-about .teaser--tile-text"]
+          "name": "cards-team",
+          "instances": [
+            "#main-content > div.__block_5.container"
+          ]
+        },
+        {
+          "name": "cards-editorial",
+          "instances": [
+            "#main-content > div.__block_8.container"
+          ]
         }
       ],
       "sections": [
         {
           "id": "section-1-hero",
-          "name": "Hero Section",
-          "selector": ".hp-personlization-teaser-hero",
-          "style": null,
-          "blocks": ["hero-banner"],
-          "defaultContent": ["h1.heading-size-extra-large"]
-        },
-        {
-          "id": "section-2-products",
-          "name": "Explore Products Section",
-          "selector": ".interactive-studio-content-spot",
-          "style": null,
-          "blocks": ["cards-product"],
-          "defaultContent": ["h2.heading-size-large"]
-        },
-        {
-          "id": "section-3-articles",
-          "name": "Featured Articles Section",
-          "selector": ".hp-personalization-articles",
-          "style": "light",
-          "blocks": ["cards-editorial"],
+          "name": "Hero Intro Section",
+          "selector": "#main-content > div.__block_1.container",
+          "style": "grey",
+          "blocks": [
+            "hero-intro"
+          ],
           "defaultContent": []
         },
         {
-          "id": "section-4-compact",
-          "name": "Compact Equipment Hub Section",
-          "selector": ".offers-personalization",
+          "id": "section-2-intro",
+          "name": "Editorial Intro Columns",
+          "selector": "#main-content > div.__block_2.container",
           "style": null,
-          "blocks": ["hero-split"],
+          "blocks": [
+            "columns-media"
+          ],
           "defaultContent": []
         },
         {
-          "id": "section-5-quick-links",
-          "name": "Services & Support Quick Links",
-          "selector": [".hp-personalization-quick-links", ".background-spacing-no-bottom"],
-          "style": "light",
-          "blocks": ["columns-links"],
+          "id": "section-4-team-header",
+          "name": "Our Team Header",
+          "selector": "#main-content > div.__block_4.container",
+          "style": null,
+          "blocks": [
+            "columns-links"
+          ],
           "defaultContent": []
         },
         {
-          "id": "section-6-about",
-          "name": "About / Resources Section",
-          "selector": [".hp-personalization-about", ".background-spacing-no-top"],
+          "id": "section-5-team-cards",
+          "name": "Team Cards Grid",
+          "selector": "#main-content > div.__block_5.container",
           "style": null,
-          "blocks": ["columns-info"],
+          "blocks": [
+            "cards-team"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-6-approach",
+          "name": "R&D Approach Columns",
+          "selector": "#main-content > div.__block_6.container",
+          "style": null,
+          "blocks": [
+            "columns-media"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-7-news-header",
+          "name": "News Header",
+          "selector": "#main-content > div.__block_7.container",
+          "style": null,
+          "blocks": [
+            "columns-links"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "section-8-news-cards",
+          "name": "News Cards Grid",
+          "selector": "#main-content > div.__block_8.container",
+          "style": null,
+          "blocks": [
+            "cards-editorial"
+          ],
           "defaultContent": []
         }
       ]

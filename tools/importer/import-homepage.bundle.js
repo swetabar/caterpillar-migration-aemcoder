@@ -1,3 +1,4 @@
+/* eslint-disable */
 var CustomImportScript = (() => {
   var __defProp = Object.defineProperty;
   var __defProps = Object.defineProperties;
@@ -40,12 +41,16 @@ var CustomImportScript = (() => {
     default: () => import_homepage_default
   });
 
-  // tools/importer/parsers/hero-banner.js
+  // tools/importer/parsers/hero-intro.js
   function parse(element, { document }) {
-    const heading = element.querySelector("h2.teaserHeading, h2, h1");
-    const description = element.querySelector("p.teaser-blog-content, p:not(.teaser-date)");
-    const ctaLink = element.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-    const bgImage = element.querySelector(".teaser__img-wrap img, figure img, picture img");
+    const bgImage = element.querySelector('img[class*="background"], img[class*="bkg"], img[class*="hero"], .bg-overlay img, .wp-block-column img');
+    const heading = element.querySelector("h1._title, h1, h2, h3");
+    const description = element.querySelector(".__content > ._description > p, ._description p") || element.querySelector('._description, [class*="_description"]');
+    const ctaLinks = Array.from(element.querySelectorAll(".content-box a, .__content a, a.button, a.wp-block-button__link"));
+    if (!heading && !description) {
+      element.replaceWith(...element.childNodes);
+      return;
+    }
     const cells = [];
     if (bgImage) {
       cells.push([bgImage]);
@@ -53,315 +58,296 @@ var CustomImportScript = (() => {
     const contentCell = [];
     if (heading) contentCell.push(heading);
     if (description) contentCell.push(description);
-    if (ctaLink) contentCell.push(ctaLink);
-    if (contentCell.length > 0) {
-      cells.push(contentCell);
-    }
-    const block = WebImporter.Blocks.createBlock(document, { name: "hero-banner", cells });
+    contentCell.push(...ctaLinks);
+    cells.push([contentCell]);
+    const block = WebImporter.Blocks.createBlock(document, { name: "hero-intro", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/cards-product.js
+  // tools/importer/parsers/columns-media.js
   function parse2(element, { document }) {
-    const items = element.querySelectorAll(".list__item, li");
-    const cells = [];
-    items.forEach((item) => {
-      const img = item.querySelector("img.list__item-image, img");
-      const name = item.querySelector(".list__name, .accessible-name, p");
-      const link = item.querySelector("a.list__item-content, a");
-      const imageCell = [];
-      if (img) imageCell.push(img);
-      const textCell = [];
-      if (name && link) {
-        const a = document.createElement("a");
-        a.href = link.href;
-        a.textContent = name.textContent.trim();
-        textCell.push(a);
-      } else if (name) {
-        textCell.push(name);
-      }
-      if (imageCell.length > 0 || textCell.length > 0) {
-        cells.push([imageCell.length > 0 ? imageCell : "", textCell.length > 0 ? textCell : ""]);
-      }
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "cards-product", cells });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/parsers/cards-editorial.js
-  function parse3(element, { document }) {
-    const items = element.querySelectorAll(".editorial-card__item");
-    const cells = [];
-    items.forEach((item) => {
-      const img = item.querySelector(".editorial-card__item--img-wrap img, figure img, img");
-      const heading = item.querySelector('h2, h3, [id="defaultHeadlineText"]');
-      const description = item.querySelector(".inner__right p, .editorial-card__item--text-wrap p");
-      const link = item.querySelector("a[href]");
-      const imageCell = [];
-      if (img) imageCell.push(img);
-      const textCell = [];
-      if (heading) textCell.push(heading);
-      if (description) textCell.push(description);
-      if (link) {
-        const a = document.createElement("a");
-        a.href = link.href;
-        a.textContent = heading ? heading.textContent.trim() : "Read More";
-        textCell.push(a);
-      }
-      if (imageCell.length > 0 || textCell.length > 0) {
-        cells.push([imageCell.length > 0 ? imageCell : "", textCell.length > 0 ? textCell : ""]);
-      }
-    });
-    const block = WebImporter.Blocks.createBlock(document, { name: "cards-editorial", cells });
-    element.replaceWith(block);
-  }
-
-  // tools/importer/parsers/hero-split.js
-  function parse4(element, { document }) {
-    const heading = element.querySelector("h2.teaserHeading, h2, h1");
-    const description = element.querySelector("p.teaser-blog-content, p:not(.teaser-date)");
-    const ctaLink = element.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-    const bgImage = element.querySelector(".teaser__img-wrap img, figure img, picture img");
-    const cells = [];
-    if (bgImage) {
-      cells.push([bgImage]);
+    const columnsWrapper = element.querySelector(".wp-block-columns") || element;
+    let columns = Array.from(columnsWrapper.querySelectorAll(":scope > .wp-block-column"));
+    if (columns.length === 0) {
+      columns = Array.from(element.querySelectorAll(".wp-block-column"));
     }
-    const contentCell = [];
-    if (heading) contentCell.push(heading);
-    if (description) contentCell.push(description);
-    if (ctaLink) contentCell.push(ctaLink);
-    if (contentCell.length > 0) {
-      cells.push(contentCell);
+    const rowCells = [];
+    columns.forEach((col) => {
+      const cellContent = [];
+      const heading = col.querySelector("h2._title, h1, h2, h3");
+      const description = col.querySelector("._description p") || col.querySelector('._description, [class*="_description"]');
+      const ctaLinks = Array.from(col.querySelectorAll("._buttons a, a.__button, a.wp-block-button__link"));
+      if (heading) cellContent.push(heading);
+      if (description) cellContent.push(description);
+      cellContent.push(...ctaLinks);
+      const images = Array.from(col.querySelectorAll(".images-block img, figure img, img"));
+      images.forEach((img) => cellContent.push(img));
+      if (cellContent.length === 0) {
+        cellContent.push(...col.childNodes);
+      }
+      rowCells.push(cellContent);
+    });
+    if (rowCells.length === 0 || rowCells.every((c) => c.length === 0)) {
+      element.replaceWith(...element.childNodes);
+      return;
     }
-    const block = WebImporter.Blocks.createBlock(document, { name: "hero-split", cells });
+    const cells = [rowCells];
+    const block = WebImporter.Blocks.createBlock(document, { name: "columns-media", cells });
     element.replaceWith(block);
   }
 
   // tools/importer/parsers/columns-links.js
-  function parse5(element, { document }) {
-    const columnGroups = element.querySelectorAll(".responsivegrid.hp-personalization-quick-links > .aem-Grid > .responsivegrid");
-    const cells = [];
-    const row = [];
-    columnGroups.forEach((group) => {
-      const heading = group.querySelector("h2");
-      const links = group.querySelectorAll("a.teaserDefaultButtonText, a.button-primary, a.button");
-      const col = [];
-      if (heading) col.push(heading);
-      if (links.length > 0) {
-        const ul = document.createElement("ul");
-        links.forEach((link) => {
-          const li = document.createElement("li");
-          const a = document.createElement("a");
-          a.href = link.href;
-          a.textContent = link.textContent.trim();
-          li.append(a);
-          ul.append(li);
-        });
-        col.push(ul);
-      }
-      if (col.length > 0) row.push(col);
-    });
-    if (row.length > 0) {
-      cells.push(row);
+  function parse3(element, { document }) {
+    const columnsWrapper = element.querySelector(".wp-block-columns") || element;
+    let columns = Array.from(columnsWrapper.querySelectorAll(":scope > .wp-block-column"));
+    if (columns.length === 0) {
+      columns = Array.from(element.querySelectorAll(".wp-block-column"));
     }
+    const rowCells = [];
+    columns.forEach((col) => {
+      const cellContent = [];
+      const heading = col.querySelector("h2._title, h1, h2, h3");
+      if (heading) cellContent.push(heading);
+      const links = Array.from(col.querySelectorAll("._buttons a, a.__button, a"));
+      cellContent.push(...links);
+      rowCells.push(cellContent.length ? cellContent : "");
+    });
+    if (rowCells.length === 0 || rowCells.every((c) => c === "" || Array.isArray(c) && c.length === 0)) {
+      element.replaceWith(...element.childNodes);
+      return;
+    }
+    const cells = [rowCells];
     const block = WebImporter.Blocks.createBlock(document, { name: "columns-links", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/parsers/columns-info.js
-  function parse6(element, { document }) {
-    const columnGroups = element.querySelectorAll(".responsivegrid.hp-personalization-about > .aem-Grid > .responsivegrid");
-    const cells = [];
-    const row = [];
-    columnGroups.forEach((group) => {
-      const heading = group.querySelector("h2.teaserHeading, h2");
-      const description = group.querySelector("p.teaser-blog-content, .inner p:not(.teaser-date)");
-      const ctaLink = group.querySelector("a.teaserDefaultButtonText, a.button-primary, a.button");
-      const col = [];
-      if (heading) col.push(heading);
-      if (description) col.push(description);
-      if (ctaLink) {
-        const a = document.createElement("a");
-        a.href = ctaLink.href;
-        a.textContent = ctaLink.textContent.trim();
-        col.push(a);
-      }
-      if (col.length > 0) row.push(col);
-    });
-    if (row.length > 0) {
-      cells.push(row);
+  // tools/importer/parsers/cards-team.js
+  function parse4(element, { document }) {
+    const container = element.querySelector(".card_list, .wp-block-columns") || element;
+    let cardColumns = Array.from(container.querySelectorAll(":scope > .wp-block-column"));
+    if (cardColumns.length === 0) {
+      cardColumns = Array.from(element.querySelectorAll(".wp-block-column"));
     }
-    const block = WebImporter.Blocks.createBlock(document, { name: "columns-info", cells });
+    const cells = [];
+    cardColumns.forEach((col) => {
+      const image = col.querySelector("figure img, img");
+      const textContent = [];
+      const surtitle = col.querySelector("._surtitle");
+      const heading = col.querySelector("h3._title, h3.__title, h2, h3, h4");
+      const description = col.querySelector("._description p") || col.querySelector(".__description > p, ._description");
+      const ctaLinks = Array.from(col.querySelectorAll("._buttons a, .card-atelier-block > a, a.button, a.__button"));
+      if (surtitle) textContent.push(surtitle);
+      if (heading) textContent.push(heading);
+      if (description) textContent.push(description);
+      ctaLinks.forEach((a) => {
+        if (a.getAttribute("href")) textContent.push(a);
+      });
+      if (!image && textContent.length === 0) return;
+      cells.push([image || "", textContent]);
+    });
+    if (cells.length === 0) {
+      element.replaceWith(...element.childNodes);
+      return;
+    }
+    const block = WebImporter.Blocks.createBlock(document, { name: "cards-team", cells });
     element.replaceWith(block);
   }
 
-  // tools/importer/transformers/cat-cleanup.js
-  var H = { before: "beforeTransform", after: "afterTransform" };
+  // tools/importer/parsers/cards-editorial.js
+  function parse5(element, { document }) {
+    const container = element.querySelector(".card_list, .news_list, .wp-block-columns") || element;
+    let cardColumns = Array.from(container.querySelectorAll(":scope > .wp-block-column"));
+    if (cardColumns.length === 0) {
+      cardColumns = Array.from(element.querySelectorAll(".wp-block-column"));
+    }
+    const cells = [];
+    cardColumns.forEach((col) => {
+      const image = col.querySelector("figure img, img");
+      const textContent = [];
+      const heading = col.querySelector("h3.__title, h2, h3, h4");
+      const description = col.querySelector("p.__text, .__description p, ._description p, p");
+      const ctaLinks = Array.from(col.querySelectorAll(".card-atelier-block > a, ._buttons a, a.button, a.__button"));
+      if (heading) textContent.push(heading);
+      if (description) textContent.push(description);
+      ctaLinks.forEach((a) => {
+        if (a.getAttribute("href")) textContent.push(a);
+      });
+      if (!image && textContent.length === 0) return;
+      cells.push([image || "", textContent]);
+    });
+    if (cells.length === 0) {
+      element.replaceWith(...element.childNodes);
+      return;
+    }
+    const block = WebImporter.Blocks.createBlock(document, { name: "cards-editorial", cells });
+    element.replaceWith(block);
+  }
+
+  // tools/importer/transformers/roche-cleanup.js
+  var TransformHook = { beforeTransform: "beforeTransform", afterTransform: "afterTransform" };
   function transform(hookName, element, payload) {
-    if (hookName === H.before) {
+    if (hookName === TransformHook.beforeTransform) {
       WebImporter.DOMUtils.remove(element, [
         "#onetrust-consent-sdk",
-        ".onetrust-consent-sdk",
-        '[class*="cookie"]',
-        ".modal",
-        ".skip-to-content",
-        ".skip-search-crawl",
-        ".floating-system-notification",
-        "#google-legal--header",
-        "#build-price-modal-productCards",
-        "#dealer-price-info-modal",
-        "#msrp-info-modal",
-        "#msrp-pim-info-modal",
-        '[id*="chatbot"]'
+        // line 766: OneTrust consent SDK container
+        "#ot-sdk-btn"
+        // line 742: "Cookie Preferences" trigger button
       ]);
-      element.querySelectorAll('input[type="hidden"], input:not([type])').forEach((el) => el.remove());
-    }
-    if (hookName === H.after) {
       WebImporter.DOMUtils.remove(element, [
-        "header",
-        "footer",
-        '[role="banner"]',
-        '[role="contentinfo"]',
-        "nav",
-        ".mega--nav",
-        ".breadcrumb",
-        "iframe",
-        "link",
-        "noscript",
-        "#noiebannerSection",
-        "#noiebanner",
-        ".xf-content-height"
+        "div.dialog-container.main-search",
+        // line 335: search dialog wrapping ajaxsearchpro1_2
+        ".ajaxsearchpro",
+        // lines 36, 339: ajax search pro widget instances
+        "#asp_hidden_data"
+        // line 753: ajax search pro hidden data / svg filters
       ]);
-      element.querySelectorAll("*").forEach((el) => {
-        el.removeAttribute("data-track");
-        el.removeAttribute("data-analytics");
-        el.removeAttribute("onclick");
-      });
+    }
+    if (hookName === TransformHook.afterTransform) {
+      WebImporter.DOMUtils.remove(element, [
+        "header.sticky.search_on_slide",
+        // line 2: site header + nav + first search widget
+        "footer#main-footer"
+        // line 645: site footer (NOT the in-block footer._buttons CTAs)
+      ]);
+      WebImporter.DOMUtils.remove(element, [
+        "#a11y-speak-intro-text",
+        // line 761
+        "#a11y-speak-assertive",
+        // line 762
+        "#a11y-speak-polite"
+        // line 764
+      ]);
+      WebImporter.DOMUtils.remove(element, [
+        "link",
+        // lines 757-760: plugin stylesheet <link> tags
+        "iframe",
+        // line 1030: onetrust-text-resize iframe
+        "noscript"
+      ]);
     }
   }
 
-  // tools/importer/transformers/cat-sections.js
-  var H2 = { before: "beforeTransform", after: "afterTransform" };
+  // tools/importer/transformers/roche-sections.js
+  var TransformHook2 = { beforeTransform: "beforeTransform", afterTransform: "afterTransform" };
   function transform2(hookName, element, payload) {
-    if (hookName === H2.after) {
-      const { template } = payload || {};
-      const sections = template == null ? void 0 : template.sections;
-      if (!sections || sections.length < 2) return;
-      const reversedSections = [...sections].reverse();
-      reversedSections.forEach((section) => {
-        const selectors = Array.isArray(section.selector) ? section.selector : [section.selector];
-        let sectionEl = null;
-        for (const sel of selectors) {
-          sectionEl = element.querySelector(sel);
-          if (sectionEl) break;
-        }
-        if (!sectionEl) return;
+    if (hookName === TransformHook2.afterTransform) {
+      const template = payload && payload.template;
+      const sections = template && Array.isArray(template.sections) ? template.sections : [];
+      if (sections.length < 2) return;
+      for (let i = sections.length - 1; i >= 0; i -= 1) {
+        const section = sections[i];
+        if (!section || !section.selector) continue;
+        const sectionEl = element.querySelector(section.selector);
+        if (!sectionEl) continue;
         if (section.style) {
-          const sectionMetadata = WebImporter.Blocks.createBlock(element.ownerDocument, {
+          const block = WebImporter.Blocks.createBlock(payload.document, {
             name: "Section Metadata",
             cells: { style: section.style }
           });
-          sectionEl.after(sectionMetadata);
+          sectionEl.after(block);
         }
-        if (section.id !== sections[0].id) {
-          const hr = element.ownerDocument.createElement("hr");
+        if (i > 0) {
+          const hr = payload.document.createElement("hr");
           sectionEl.before(hr);
         }
-      });
+      }
     }
   }
 
   // tools/importer/import-homepage.js
-  var parsers = {
-    "hero-banner": parse,
-    "cards-product": parse2,
-    "cards-editorial": parse3,
-    "hero-split": parse4,
-    "columns-links": parse5,
-    "columns-info": parse6
-  };
   var PAGE_TEMPLATE = {
     name: "homepage",
-    description: "Caterpillar main homepage with hero, product categories, and promotional content",
+    description: "Institut Roche homepage with header/nav, hero content, multi-column content blocks, article/card grids, and footer",
     urls: [
-      "https://www.cat.com/en_US.html"
+      "https://institut.roche.com/"
     ],
     blocks: [
       {
-        name: "hero-banner",
-        instances: [".teaser--hero"]
+        name: "hero-intro",
+        instances: ["#main-content > div.__block_1.container"]
       },
       {
-        name: "cards-product",
-        instances: [".list--simple-product"]
-      },
-      {
-        name: "cards-editorial",
-        instances: [".editorial-card--3-col", ".editorial-card--wrapper"]
-      },
-      {
-        name: "hero-split",
-        instances: [".teaser--checkerboard"]
+        name: "columns-media",
+        instances: ["#main-content > div.__block_2.container", "#main-content > div.__block_6.container"]
       },
       {
         name: "columns-links",
-        instances: [".hp-personalization-quick-links .teaser--tile-text"]
+        instances: ["#main-content > div.__block_4.container", "#main-content > div.__block_7.container"]
       },
       {
-        name: "columns-info",
-        instances: [".hp-personalization-about .teaser--tile-text"]
+        name: "cards-team",
+        instances: ["#main-content > div.__block_5.container"]
+      },
+      {
+        name: "cards-editorial",
+        instances: ["#main-content > div.__block_8.container"]
       }
     ],
     sections: [
       {
         id: "section-1-hero",
-        name: "Hero Section",
-        selector: ".hp-personlization-teaser-hero",
-        style: null,
-        blocks: ["hero-banner"],
-        defaultContent: ["h1.heading-size-extra-large"]
-      },
-      {
-        id: "section-2-products",
-        name: "Explore Products Section",
-        selector: ".interactive-studio-content-spot",
-        style: null,
-        blocks: ["cards-product"],
-        defaultContent: ["h2.heading-size-large"]
-      },
-      {
-        id: "section-3-articles",
-        name: "Featured Articles Section",
-        selector: ".hp-personalization-articles",
-        style: "light",
-        blocks: ["cards-editorial"],
+        name: "Hero Intro Section",
+        selector: "#main-content > div.__block_1.container",
+        style: "grey",
+        blocks: ["hero-intro"],
         defaultContent: []
       },
       {
-        id: "section-4-compact",
-        name: "Compact Equipment Hub Section",
-        selector: ".offers-personalization",
+        id: "section-2-intro",
+        name: "Editorial Intro Columns",
+        selector: "#main-content > div.__block_2.container",
         style: null,
-        blocks: ["hero-split"],
+        blocks: ["columns-media"],
         defaultContent: []
       },
       {
-        id: "section-5-quick-links",
-        name: "Services & Support Quick Links",
-        selector: [".hp-personalization-quick-links", ".background-spacing-no-bottom"],
-        style: "light",
+        id: "section-4-team-header",
+        name: "Our Team Header",
+        selector: "#main-content > div.__block_4.container",
+        style: null,
         blocks: ["columns-links"],
         defaultContent: []
       },
       {
-        id: "section-6-about",
-        name: "About / Resources Section",
-        selector: [".hp-personalization-about", ".background-spacing-no-top"],
+        id: "section-5-team-cards",
+        name: "Team Cards Grid",
+        selector: "#main-content > div.__block_5.container",
         style: null,
-        blocks: ["columns-info"],
+        blocks: ["cards-team"],
+        defaultContent: []
+      },
+      {
+        id: "section-6-approach",
+        name: "R&D Approach Columns",
+        selector: "#main-content > div.__block_6.container",
+        style: null,
+        blocks: ["columns-media"],
+        defaultContent: []
+      },
+      {
+        id: "section-7-news-header",
+        name: "News Header",
+        selector: "#main-content > div.__block_7.container",
+        style: null,
+        blocks: ["columns-links"],
+        defaultContent: []
+      },
+      {
+        id: "section-8-news-cards",
+        name: "News Cards Grid",
+        selector: "#main-content > div.__block_8.container",
+        style: null,
+        blocks: ["cards-editorial"],
         defaultContent: []
       }
     ]
+  };
+  var parsers = {
+    "hero-intro": parse,
+    "columns-media": parse2,
+    "columns-links": parse3,
+    "cards-team": parse4,
+    "cards-editorial": parse5
   };
   var transformers = [
     transform,
@@ -384,24 +370,35 @@ var CustomImportScript = (() => {
     template.blocks.forEach((blockDef) => {
       blockDef.instances.forEach((selector) => {
         const elements = document.querySelectorAll(selector);
+        if (elements.length === 0) {
+          console.warn(`Block "${blockDef.name}" selector not found: ${selector}`);
+        }
         elements.forEach((element) => {
           pageBlocks.push({
             name: blockDef.name,
             selector,
-            element
+            element,
+            section: blockDef.section || null
           });
         });
       });
     });
+    console.log(`Found ${pageBlocks.length} block instances on page`);
     return pageBlocks;
   }
   var import_homepage_default = {
     transform: (payload) => {
-      const { document, url, params } = payload;
+      const {
+        document,
+        url,
+        html,
+        params
+      } = payload;
       const main = document.body;
       executeTransformers("beforeTransform", main, payload);
       const pageBlocks = findBlocksOnPage(document, PAGE_TEMPLATE);
       pageBlocks.forEach((block) => {
+        if (!block.element.parentNode) return;
         const parser = parsers[block.name];
         if (parser) {
           try {
@@ -409,6 +406,8 @@ var CustomImportScript = (() => {
           } catch (e) {
             console.error(`Failed to parse ${block.name} (${block.selector}):`, e);
           }
+        } else {
+          console.warn(`No parser found for block: ${block.name}`);
         }
       });
       executeTransformers("afterTransform", main, payload);
@@ -418,7 +417,7 @@ var CustomImportScript = (() => {
       WebImporter.rules.transformBackgroundImages(main, document);
       WebImporter.rules.adjustImageUrls(main, url, params.originalURL);
       const path = WebImporter.FileUtils.sanitizePath(
-        new URL(params.originalURL).pathname.replace(/\/$/, "").replace(/\.html$/, "")
+        new URL(params.originalURL).pathname.replace(/\/$/, "").replace(/\.html$/, "") || "/index"
       );
       return [{
         element: main,

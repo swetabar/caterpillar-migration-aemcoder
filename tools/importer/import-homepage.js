@@ -2,126 +2,132 @@
 /* global WebImporter */
 
 // PARSER IMPORTS
-import heroBannerParser from './parsers/hero-banner.js';
-import cardsProductParser from './parsers/cards-product.js';
-import cardsEditorialParser from './parsers/cards-editorial.js';
-import heroSplitParser from './parsers/hero-split.js';
+import heroIntroParser from './parsers/hero-intro.js';
+import columnsMediaParser from './parsers/columns-media.js';
 import columnsLinksParser from './parsers/columns-links.js';
-import columnsInfoParser from './parsers/columns-info.js';
+import cardsTeamParser from './parsers/cards-team.js';
+import cardsEditorialParser from './parsers/cards-editorial.js';
 
 // TRANSFORMER IMPORTS
-import catCleanupTransformer from './transformers/cat-cleanup.js';
-import catSectionsTransformer from './transformers/cat-sections.js';
+import cleanupTransformer from './transformers/roche-cleanup.js';
+import sectionsTransformer from './transformers/roche-sections.js';
 
-// PARSER REGISTRY
-const parsers = {
-  'hero-banner': heroBannerParser,
-  'cards-product': cardsProductParser,
-  'cards-editorial': cardsEditorialParser,
-  'hero-split': heroSplitParser,
-  'columns-links': columnsLinksParser,
-  'columns-info': columnsInfoParser,
-};
-
-// PAGE TEMPLATE CONFIGURATION (embedded from page-templates.json)
+// PAGE TEMPLATE CONFIGURATION - Embedded from page-templates.json
 const PAGE_TEMPLATE = {
   name: 'homepage',
-  description: 'Caterpillar main homepage with hero, product categories, and promotional content',
+  description: 'Institut Roche homepage with header/nav, hero content, multi-column content blocks, article/card grids, and footer',
   urls: [
-    'https://www.cat.com/en_US.html',
+    'https://institut.roche.com/',
   ],
   blocks: [
     {
-      name: 'hero-banner',
-      instances: ['.teaser--hero'],
+      name: 'hero-intro',
+      instances: ['#main-content > div.__block_1.container'],
     },
     {
-      name: 'cards-product',
-      instances: ['.list--simple-product'],
-    },
-    {
-      name: 'cards-editorial',
-      instances: ['.editorial-card--3-col', '.editorial-card--wrapper'],
-    },
-    {
-      name: 'hero-split',
-      instances: ['.teaser--checkerboard'],
+      name: 'columns-media',
+      instances: ['#main-content > div.__block_2.container', '#main-content > div.__block_6.container'],
     },
     {
       name: 'columns-links',
-      instances: ['.hp-personalization-quick-links .teaser--tile-text'],
+      instances: ['#main-content > div.__block_4.container', '#main-content > div.__block_7.container'],
     },
     {
-      name: 'columns-info',
-      instances: ['.hp-personalization-about .teaser--tile-text'],
+      name: 'cards-team',
+      instances: ['#main-content > div.__block_5.container'],
+    },
+    {
+      name: 'cards-editorial',
+      instances: ['#main-content > div.__block_8.container'],
     },
   ],
   sections: [
     {
       id: 'section-1-hero',
-      name: 'Hero Section',
-      selector: '.hp-personlization-teaser-hero',
-      style: null,
-      blocks: ['hero-banner'],
-      defaultContent: ['h1.heading-size-extra-large'],
-    },
-    {
-      id: 'section-2-products',
-      name: 'Explore Products Section',
-      selector: '.interactive-studio-content-spot',
-      style: null,
-      blocks: ['cards-product'],
-      defaultContent: ['h2.heading-size-large'],
-    },
-    {
-      id: 'section-3-articles',
-      name: 'Featured Articles Section',
-      selector: '.hp-personalization-articles',
-      style: 'light',
-      blocks: ['cards-editorial'],
+      name: 'Hero Intro Section',
+      selector: '#main-content > div.__block_1.container',
+      style: 'grey',
+      blocks: ['hero-intro'],
       defaultContent: [],
     },
     {
-      id: 'section-4-compact',
-      name: 'Compact Equipment Hub Section',
-      selector: '.offers-personalization',
+      id: 'section-2-intro',
+      name: 'Editorial Intro Columns',
+      selector: '#main-content > div.__block_2.container',
       style: null,
-      blocks: ['hero-split'],
+      blocks: ['columns-media'],
       defaultContent: [],
     },
     {
-      id: 'section-5-quick-links',
-      name: 'Services & Support Quick Links',
-      selector: ['.hp-personalization-quick-links', '.background-spacing-no-bottom'],
-      style: 'light',
+      id: 'section-4-team-header',
+      name: 'Our Team Header',
+      selector: '#main-content > div.__block_4.container',
+      style: null,
       blocks: ['columns-links'],
       defaultContent: [],
     },
     {
-      id: 'section-6-about',
-      name: 'About / Resources Section',
-      selector: ['.hp-personalization-about', '.background-spacing-no-top'],
+      id: 'section-5-team-cards',
+      name: 'Team Cards Grid',
+      selector: '#main-content > div.__block_5.container',
       style: null,
-      blocks: ['columns-info'],
+      blocks: ['cards-team'],
+      defaultContent: [],
+    },
+    {
+      id: 'section-6-approach',
+      name: 'R&D Approach Columns',
+      selector: '#main-content > div.__block_6.container',
+      style: null,
+      blocks: ['columns-media'],
+      defaultContent: [],
+    },
+    {
+      id: 'section-7-news-header',
+      name: 'News Header',
+      selector: '#main-content > div.__block_7.container',
+      style: null,
+      blocks: ['columns-links'],
+      defaultContent: [],
+    },
+    {
+      id: 'section-8-news-cards',
+      name: 'News Cards Grid',
+      selector: '#main-content > div.__block_8.container',
+      style: null,
+      blocks: ['cards-editorial'],
       defaultContent: [],
     },
   ],
 };
 
-// TRANSFORMER REGISTRY
+// PARSER REGISTRY - Map parser names to functions
+const parsers = {
+  'hero-intro': heroIntroParser,
+  'columns-media': columnsMediaParser,
+  'columns-links': columnsLinksParser,
+  'cards-team': cardsTeamParser,
+  'cards-editorial': cardsEditorialParser,
+};
+
+// TRANSFORMER REGISTRY - cleanup runs first, sections last
 const transformers = [
-  catCleanupTransformer,
-  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [catSectionsTransformer] : []),
+  cleanupTransformer,
+  ...(PAGE_TEMPLATE.sections && PAGE_TEMPLATE.sections.length > 1 ? [sectionsTransformer] : []),
 ];
 
 /**
  * Execute all page transformers for a specific hook
+ * @param {string} hookName - The hook name ('beforeTransform' or 'afterTransform')
+ * @param {Element} element - The DOM element to transform
+ * @param {Object} payload - The payload containing { document, url, html, params }
  */
 function executeTransformers(hookName, element, payload) {
   const enhancedPayload = {
     ...payload,
     template: PAGE_TEMPLATE,
   };
+
   transformers.forEach((transformerFn) => {
     try {
       transformerFn.call(null, hookName, element, enhancedPayload);
@@ -133,30 +139,44 @@ function executeTransformers(hookName, element, payload) {
 
 /**
  * Find all blocks on the page based on the embedded template configuration
+ * @param {Document} document - The DOM document
+ * @param {Object} template - The embedded PAGE_TEMPLATE object
+ * @returns {Array} Array of block instances found on the page
  */
 function findBlocksOnPage(document, template) {
   const pageBlocks = [];
+
   template.blocks.forEach((blockDef) => {
     blockDef.instances.forEach((selector) => {
       const elements = document.querySelectorAll(selector);
+      if (elements.length === 0) {
+        console.warn(`Block "${blockDef.name}" selector not found: ${selector}`);
+      }
       elements.forEach((element) => {
         pageBlocks.push({
           name: blockDef.name,
           selector,
           element,
+          section: blockDef.section || null,
         });
       });
     });
   });
+
+  console.log(`Found ${pageBlocks.length} block instances on page`);
   return pageBlocks;
 }
 
+// EXPORT DEFAULT CONFIGURATION
 export default {
   transform: (payload) => {
-    const { document, url, params } = payload;
+    const {
+      document, url, html, params,
+    } = payload;
+
     const main = document.body;
 
-    // 1. Execute beforeTransform transformers
+    // 1. Execute beforeTransform transformers (initial cleanup)
     executeTransformers('beforeTransform', main, payload);
 
     // 2. Find blocks on page using embedded template
@@ -164,6 +184,7 @@ export default {
 
     // 3. Parse each block using registered parsers
     pageBlocks.forEach((block) => {
+      if (!block.element.parentNode) return; // Already replaced by earlier parser
       const parser = parsers[block.name];
       if (parser) {
         try {
@@ -171,10 +192,12 @@ export default {
         } catch (e) {
           console.error(`Failed to parse ${block.name} (${block.selector}):`, e);
         }
+      } else {
+        console.warn(`No parser found for block: ${block.name}`);
       }
     });
 
-    // 4. Execute afterTransform transformers (cleanup + section breaks)
+    // 4. Execute afterTransform transformers (final cleanup + section breaks/metadata)
     executeTransformers('afterTransform', main, payload);
 
     // 5. Apply WebImporter built-in rules
@@ -186,7 +209,7 @@ export default {
 
     // 6. Generate sanitized path
     const path = WebImporter.FileUtils.sanitizePath(
-      new URL(params.originalURL).pathname.replace(/\/$/, '').replace(/\.html$/, ''),
+      new URL(params.originalURL).pathname.replace(/\/$/, '').replace(/\.html$/, '') || '/index',
     );
 
     return [{

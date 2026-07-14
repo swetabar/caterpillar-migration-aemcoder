@@ -1,46 +1,51 @@
 /* eslint-disable */
 /* global WebImporter */
-
 /**
  * Parser for columns-links. Base: columns.
- * Source: https://www.cat.com/en_US.html
- * Selector: .hp-personalization-quick-links .teaser--tile-text
- * Columns block: 1 row with 3 columns. Each column = heading + list of links.
- * Note: Source has 3 separate column containers with h2 + tile links each.
- * We gather the 3 groups (Services & Support, Shop Now, Training) into columns.
+ * Source: https://institut.roche.com/
+ *   (#main-content > div.__block_4.container, #main-content > div.__block_7.container)
+ * Generated: 2026-07-14
+ *
+ * Block structure (from library-description.txt):
+ *   Multiple columns/rows. Row 1: block name. Row 2: one cell per visual column.
+ *   Column count derives from the natural grouping in the source.
+ *
+ * Source notes: these are section-header rows with a title on one side and a
+ * "Discover more" link on the other. Each instance has two .wp-block-column
+ * children: the first holds a heading (h2._title, e.g. "Our team" / "News"),
+ * the second holds a CTA link (._buttons a). We preserve the source column
+ * order and pad any empty column so every content row keeps the same cell count.
  */
 export default function parse(element, { document }) {
-  // The quick-links section has 3 sub-grids, each with a title and link tiles
-  const columnGroups = element.querySelectorAll('.responsivegrid.hp-personalization-quick-links > .aem-Grid > .responsivegrid');
-  const cells = [];
-  const row = [];
+  const columnsWrapper = element.querySelector('.wp-block-columns') || element;
 
-  columnGroups.forEach((group) => {
-    const heading = group.querySelector('h2');
-    const links = group.querySelectorAll('a.teaserDefaultButtonText, a.button-primary, a.button');
-    const col = [];
+  let columns = Array.from(columnsWrapper.querySelectorAll(':scope > .wp-block-column'));
+  if (columns.length === 0) {
+    columns = Array.from(element.querySelectorAll('.wp-block-column'));
+  }
 
-    if (heading) col.push(heading);
+  const rowCells = [];
 
-    if (links.length > 0) {
-      const ul = document.createElement('ul');
-      links.forEach((link) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = link.href;
-        a.textContent = link.textContent.trim();
-        li.append(a);
-        ul.append(li);
-      });
-      col.push(ul);
-    }
+  columns.forEach((col) => {
+    const cellContent = [];
 
-    if (col.length > 0) row.push(col);
+    const heading = col.querySelector('h2._title, h1, h2, h3');
+    if (heading) cellContent.push(heading);
+
+    const links = Array.from(col.querySelectorAll('._buttons a, a.__button, a'));
+    cellContent.push(...links);
+
+    // Keep the column even if empty so cell counts stay consistent across rows.
+    rowCells.push(cellContent.length ? cellContent : '');
   });
 
-  if (row.length > 0) {
-    cells.push(row);
+  // Empty-block guard
+  if (rowCells.length === 0 || rowCells.every((c) => c === '' || (Array.isArray(c) && c.length === 0))) {
+    element.replaceWith(...element.childNodes);
+    return;
   }
+
+  const cells = [rowCells];
 
   const block = WebImporter.Blocks.createBlock(document, { name: 'columns-links', cells });
   element.replaceWith(block);
